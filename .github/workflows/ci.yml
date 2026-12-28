@@ -39,6 +39,7 @@ jobs:
         run: |
           ./scripts/render-homebrew.sh 0.0.0 "$(printf '0%.0s' {1..64})" /tmp/cybermlx.rb
           ruby -c /tmp/cybermlx.rb
+          ruby -c Formula/cybermlx.rb
 
   distribution:
     name: Inferrax build and release integration

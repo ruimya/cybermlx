@@ -5,7 +5,8 @@
 Homebrew installs CyberMLX:
 
 ```bash
-brew install ruimya/tap/cybermlx
+brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew install cybermlx
 ```
 
 CyberMLX includes everything needed to run supported models. It has no runtime dependency on Go, Python, or Rust and requires no separate compiler or inference-engine installation.

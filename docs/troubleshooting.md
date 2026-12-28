@@ -20,7 +20,7 @@ export PATH="$HOME/.local/bin:$PATH"
 Run `cybermlx doctor inkling` for a concrete fix. All required components are included with CyberMLX, so no local compilation is needed:
 
 ```bash
-brew reinstall ruimya/tap/cybermlx
+brew reinstall cybermlx
 ```
 
 For a standalone install, rerun the CyberMLX installer. It verifies the release archive and restores every managed program component. Models under `~/Models` are not changed.

@@ -21,15 +21,23 @@ git push origin v0.2.0
 
 ## Homebrew tap
 
-The release script also renders `cybermlx.rb` from `packaging/homebrew/cybermlx.rb.tmpl` using the release version and archive SHA-256. Copy that formula into `Formula/cybermlx.rb` in a `homebrew-tap` repository.
+The CyberMLX repository also serves as its Homebrew tap, so publishing does not require a second repository. The release script renders `cybermlx.rb` from `packaging/homebrew/cybermlx.rb.tmpl` using the release version and archive SHA-256. After publishing the release assets, the release workflow copies that exact formula to `Formula/cybermlx.rb` on `main`.
 
-Users can then install with:
+Because the repository is named `cybermlx` rather than `homebrew-cybermlx`, users register its explicit URL once:
 
 ```bash
-brew install ruimya/tap/cybermlx
+brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew install cybermlx
 ```
 
-This tap is the appropriate first distribution channel for a specialized project. After stable releases, public usage, and repository review, the same formula can be proposed to `homebrew-core`; the project should not depend on core acceptance for its initial release.
+The first command records the tap; subsequent upgrades only need normal Homebrew commands:
+
+```bash
+brew update
+brew upgrade cybermlx
+```
+
+This repository-backed tap is the appropriate first distribution channel for a specialized project. After stable releases, public usage, and repository review, the same formula can be proposed to `homebrew-core`; the project should not depend on core acceptance for its initial release.
 
 The formula owns both executables and their licenses. Its caveats direct users to the single guided entry point, `cybermlx setup`, and explain that models remain under `~/Models`. Model files must never be placed in the Homebrew Cellar.
 

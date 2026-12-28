@@ -11,7 +11,8 @@ No Python environment, Go toolchain, or Rust compiler is required. Models stay u
 Install CyberMLX:
 
 ```bash
-brew install ruimya/tap/cybermlx
+brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew install cybermlx
 ```
 
 Then run one guided command:

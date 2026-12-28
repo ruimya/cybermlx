@@ -11,7 +11,8 @@ CyberMLX 是一个面向 Apple Silicon 的 macOS 命令行工具，可自动下�
 安装 CyberMLX：
 
 ```bash
-brew install ruimya/tap/cybermlx
+brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew install cybermlx
 ```
 
 然后只需执行一个引导命令：

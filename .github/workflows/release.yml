@@ -41,3 +41,19 @@ jobs:
           --verify-tag
           --generate-notes
           --title "CyberMLX $GITHUB_REF_NAME"
+      - name: Update Homebrew formula on main
+        run: |
+          formula=$(mktemp)
+          cp dist/cybermlx.rb "$formula"
+          git fetch origin main
+          git switch --detach origin/main
+          if test -f Formula/cybermlx.rb && cmp -s "$formula" Formula/cybermlx.rb; then
+            exit 0
+          fi
+          mkdir -p Formula
+          cp "$formula" Formula/cybermlx.rb
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/cybermlx.rb
+          git commit -m "chore(release): update Homebrew formula for $GITHUB_REF_NAME"
+          git push origin HEAD:main
