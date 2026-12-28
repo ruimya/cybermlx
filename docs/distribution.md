@@ -4,7 +4,7 @@ Users receive prebuilt arm64 `cybermlx` and `inferrax` executables in one verifi
 
 Inferrax remains a separate executable; it is not embedded into the Go binary or committed as a Mach-O file. `scripts/inferrax-version.sh` pins v0.1.1 to immutable commit `122c14fdf2414d1f97b5277ca21e477320c1ff1d`. The release job compiles that source for the Apple Silicon baseline with thin LTO, one codegen unit, and the current Metal 4.1 SDK. The upstream runtime still performs runtime capability detection and falls back on older supported macOS versions. The build uses isolated Cargo home and target directories, validates the source revision, version, architecture, and MIT license hash, then deletes the entire temporary Rust tree.
 
-Ordinary CI includes a complete distribution job on an Apple Silicon runner. It builds the pinned runtime from source, creates and signs the release archive, verifies its exact contents and checksum, then performs a standalone install, executable smoke test, and uninstall in isolated directories. Run the same path locally with `make integration`; only contributors and release maintainers need Rust.
+Ordinary push and pull-request CI runs the fast Go, repository, and Formula checks on Linux. Release builds are always gated by the complete distribution job on an Apple Silicon runner: it builds the pinned runtime from source, creates and signs the release archive, verifies its exact contents and checksum, then performs a standalone install, executable smoke test, and uninstall in isolated directories. Maintainers can launch the same Apple Silicon path manually through the `Integration` workflow, or run it locally with `make integration`; only contributors and release maintainers need Rust.
 
 ## GitHub release
 

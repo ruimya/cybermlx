@@ -1,0 +1,32 @@
+name: Integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  distribution:
+    name: Inferrax build and release integration
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Verify Apple Silicon and Metal 4.1 SDK
+        run: |
+          test "$(uname -m)" = arm64
+          sdk_version=$(xcrun --sdk macosx --show-sdk-version)
+          test "${sdk_version%%.*}" -ge 27
+      - name: Prepare pinned Inferrax build target
+        run: rustup target add aarch64-apple-darwin
+      - name: Build and verify complete distribution
+        run: |
+          ./scripts/release.sh v0.0.0-integration
+          ./scripts/verify-release.sh
