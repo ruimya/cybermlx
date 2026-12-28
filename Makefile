@@ -1,4 +1,4 @@
-.PHONY: build test check release clean
+.PHONY: build test check integration release clean
 
 VERSION ?= dev
 
@@ -15,6 +15,10 @@ check:
 	test -z "$$(gofmt -l .)"
 	go vet ./...
 	go test -race ./...
+
+integration:
+	./scripts/release.sh v0.0.0-dev
+	./scripts/verify-release.sh
 
 release:
 	./scripts/release.sh v$(VERSION)

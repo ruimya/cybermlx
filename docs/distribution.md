@@ -2,7 +2,9 @@
 
 Users receive prebuilt arm64 `cybermlx` and `inferrax` executables in one verified archive. They do not need Go, Python, Rust, Xcode, or Cargo.
 
-Inferrax remains a separate executable; it is not embedded into the Go binary or committed as a Mach-O file. `scripts/inferrax-version.sh` pins v0.1.1 to immutable commit `122c14fdf2414d1f97b5277ca21e477320c1ff1d`. The release job compiles that source for `aarch64-apple-darwin` in an isolated build/cache directory, validates its reported version and architecture, signs it, includes the MIT license, and deletes the temporary Rust build tree.
+Inferrax remains a separate executable; it is not embedded into the Go binary or committed as a Mach-O file. `scripts/inferrax-version.sh` pins v0.1.1 to immutable commit `122c14fdf2414d1f97b5277ca21e477320c1ff1d`. The release job compiles that source for the Apple Silicon baseline with thin LTO, one codegen unit, and the current Metal 4.1 SDK. The upstream runtime still performs runtime capability detection and falls back on older supported macOS versions. The build uses isolated Cargo home and target directories, validates the source revision, version, architecture, and MIT license hash, then deletes the entire temporary Rust tree.
+
+Ordinary CI includes a complete distribution job on an Apple Silicon runner. It builds the pinned runtime from source, creates and signs the release archive, verifies its exact contents and checksum, then performs a standalone install, executable smoke test, and uninstall in isolated directories. Run the same path locally with `make integration`; only contributors and release maintainers need Rust.
 
 ## GitHub release
 
@@ -10,7 +12,7 @@ Inferrax remains a separate executable; it is not embedded into the Go binary or
 2. Tag the intended commit, for example `v0.2.0`.
 3. Push the tag.
 
-The release workflow runs tests and vet, builds both pinned arm64 executables, applies ad-hoc macOS signatures, creates one tarball with both licenses and provenance, and publishes `checksums.txt`.
+The release workflow runs tests and vet, builds both pinned arm64 executables, applies ad-hoc macOS signatures, creates one tarball with both licenses and provenance, verifies the complete install/uninstall lifecycle, and publishes `checksums.txt`.
 
 ```bash
 git tag -s v0.2.0 -m "CyberMLX v0.2.0"
