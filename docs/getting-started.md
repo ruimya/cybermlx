@@ -6,8 +6,11 @@ Homebrew installs CyberMLX:
 
 ```bash
 brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew trust ruimya/cybermlx
 brew install cybermlx
 ```
+
+Current Homebrew releases require the one-time `trust` step for non-official taps. It records only the CyberMLX tap URL. Older Homebrew versions without the `brew trust` command can omit that line.
 
 CyberMLX includes everything needed to run supported models. It has no runtime dependency on Go, Python, or Rust and requires no separate compiler or inference-engine installation.
 

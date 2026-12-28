@@ -27,10 +27,11 @@ Because the repository is named `cybermlx` rather than `homebrew-cybermlx`, user
 
 ```bash
 brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew trust ruimya/cybermlx
 brew install cybermlx
 ```
 
-The first command records the tap; subsequent upgrades only need normal Homebrew commands:
+Current Homebrew releases require the one-time `trust` step for every non-official tap. Older releases without `brew trust` can omit it. The first two commands record and trust the tap; subsequent upgrades only need normal Homebrew commands:
 
 ```bash
 brew update

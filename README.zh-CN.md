@@ -12,8 +12,11 @@ CyberMLX 是一个面向 Apple Silicon 的 macOS 命令行工具，可自动下�
 
 ```bash
 brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew trust ruimya/cybermlx
 brew install cybermlx
 ```
+
+当前 Homebrew 对所有非官方 tap 都要求执行一次 `trust`；它只信任这个 tap 地址。如果旧版 Homebrew 没有 `brew trust` 命令，省略这一行即可。
 
 然后只需执行一个引导命令：
 

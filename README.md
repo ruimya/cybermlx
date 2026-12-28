@@ -12,8 +12,11 @@ Install CyberMLX:
 
 ```bash
 brew tap ruimya/cybermlx https://github.com/ruimya/cybermlx
+brew trust ruimya/cybermlx
 brew install cybermlx
 ```
+
+Current Homebrew releases require the one-time `trust` step for every non-official tap. It trusts only this tap URL. If an older Homebrew version does not provide `brew trust`, omit that line.
 
 Then run one guided command:
 
