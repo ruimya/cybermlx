@@ -306,7 +306,7 @@ func (p Plan) String() string {
 		total += value.LogicalBytes
 	}
 	fmt.Fprintf(&output, "Estimated logical data: %s", formatBytes(total))
-	if total > 0 {
+	if total >= 1<<30 {
 		output.WriteString("; APFS clones may release less physical space")
 	}
 	output.WriteString("\n\nPreserve:\n")
