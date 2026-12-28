@@ -1,0 +1,23 @@
+class Cybermlx < Formula
+  desc "Reproducible cybersecurity MLX models for Apple Silicon"
+  homepage "https://github.com/ruimya/cybermlx"
+  version "@VERSION@"
+  license "Apache-2.0"
+
+  on_arm do
+    url "https://github.com/ruimya/cybermlx/releases/download/v@VERSION@/cybermlx-darwin-arm64.tar.gz"
+    sha256 "@ARM64_SHA256@"
+  end
+
+  on_intel do
+    odie "CyberMLX requires Apple Silicon because MLX does not support Intel Macs."
+  end
+
+  def install
+    bin.install "cybermlx"
+  end
+
+  test do
+    assert_match "cybermlx #{version}", shell_output("#{bin}/cybermlx version")
+  end
+end

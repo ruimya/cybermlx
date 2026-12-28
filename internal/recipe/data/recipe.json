@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "name": "qwen4-35b-a3b-cyber",
+  "description": "Qwen4-35B-A3B-Cyber 4-bit delta conversion for Inferrax",
+  "license": "Apache-2.0",
+  "precision_bits": 4,
+  "source": {
+    "repo": "sergiogmn/Qwen4-35B-A3B-Cyber-MLX-4bit",
+    "revision": "05e94f8e6190eb1eedd5fb60ae1964e1be3b0ef5",
+    "manifest": "source-manifest.json",
+    "expected_patches": "expected-patches.json",
+    "shards": 7,
+    "shard_template": "model-%05d-of-00007.safetensors",
+    "header_probe_bytes": 1048576,
+    "prefix": ""
+  },
+  "base": {
+    "repo": "lmstudio-community/Qwen4-35B-A3B-MLX-4bit",
+    "revision": "6a3a6ed7b4200b658fb10b690d869272e93cb598",
+    "manifest": "base-manifest.json",
+    "path": "MLX/Qwen4-35B-A3B-MLX-4bit",
+    "prefix": "language_model."
+  },
+  "draft": {
+    "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+    "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
+    "manifest": "draft-manifest.json",
+    "path": "MLX/Qwen4-35B-A3B-Dflash2"
+  },
+  "output": {
+    "path": "MLX/Qwen4-35B-A3B-Cyber-Inferrax-MLX-4bit",
+    "manifest": "CYBERMLX_CONVERSION.json"
+  },
+  "cache": {
+    "path": ".cybermlx/qwen4-35b-a3b-cyber-4bit",
+    "block_bytes": 16777216
+  },
+  "selection": {
+    "layer_start": 8,
+    "layer_end": 36,
+    "markers": [
+      ".linear_attn.out_proj.",
+      ".self_attn.o_proj.",
+      ".mlp.shared_expert.down_proj.",
+      ".mlp.switch_mlp.down_proj."
+    ],
+    "expected_roots": 84,
+    "expected_entries": 252,
+    "estimated_delta_bytes": 4380000000
+  },
+  "runtime": {
+    "inferrax": "Inferrax/inferrax",
+    "model_name": "Qwen4-35B-A3B-Cyber",
+    "presets": {
+      "balanced": {
+        "max_model_len": 65536,
+        "kv_cache": "fp16",
+        "expert_cache_mib": 20480,
+        "use_draft": true,
+        "act_quant": "auto"
+      },
+      "fast": {
+        "max_model_len": 32768,
+        "kv_cache": "int8",
+        "expert_cache_mib": 20480,
+        "use_draft": true,
+        "act_quant": "auto"
+      },
+      "quality": {
+        "max_model_len": 65536,
+        "kv_cache": "fp16",
+        "expert_cache_mib": 20480,
+        "use_draft": false,
+        "act_quant": "off"
+      }
+    }
+  }
+}
