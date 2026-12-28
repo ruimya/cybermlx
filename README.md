@@ -19,7 +19,13 @@ Intel Macs are not supported because MLX requires Apple Silicon.
 
 ## Install
 
-The release archive contains one ad-hoc-signed arm64 binary. It has no runtime dependencies.
+Homebrew is the recommended installation and upgrade path. The tap formula installs one arm64 binary with no language-runtime dependencies:
+
+```bash
+brew install ruimya/tap/cybermlx
+```
+
+For a standalone installation without Homebrew, use the checksum-verifying installer:
 
 ```bash
 curl -fsSLo /tmp/cybermlx-install.sh \
@@ -28,13 +34,7 @@ less /tmp/cybermlx-install.sh
 sh /tmp/cybermlx-install.sh
 ```
 
-The installer verifies the release SHA-256 before copying `cybermlx` to `~/.local/bin`. You can override the destination with `CYBERMLX_INSTALL_DIR`.
-
-Maintainers can publish the generated formula to a Homebrew tap, after which installation becomes:
-
-```bash
-brew install ruimya/tap/cybermlx
-```
+The standalone installer verifies the release SHA-256 and code signature before copying `cybermlx` to `~/.local/bin`. You can override the destination with `CYBERMLX_INSTALL_DIR`.
 
 ## First run
 
@@ -59,6 +59,8 @@ cybermlx serve --preset balanced
 6. performs a complete 4.38 GB tensor SHA-256 verification.
 7. removes the verified delta cache unless `--keep-cache` is requested.
 
+CyberMLX automatically installs and verifies the pinned base, draft, and Cyber model data. Inferrax is deliberately separate: `cybermlx doctor` gives a direct no-compiler Inferrax UI download path when it is missing, while advanced users can supply a newer standalone engine.
+
 Standard proxy environment variables work. An explicit local proxy is also supported:
 
 ```bash
@@ -73,6 +75,7 @@ cybermlx verify
 cybermlx serve --preset balanced
 cybermlx chat --preset balanced
 cybermlx bench --profile quick
+cybermlx clean
 ```
 
 Runtime presets:
@@ -88,6 +91,20 @@ Inspect the exact Inferrax command without launching it:
 ```bash
 cybermlx serve --preset balanced --dry-run
 ```
+
+## Cleanup and uninstall
+
+Every destructive command previews exact paths and logical sizes first. Nothing is removed without `--yes`.
+
+```bash
+cybermlx clean                 # preview temporary cache cleanup
+cybermlx clean --yes
+cybermlx uninstall             # preview tool/cache removal; preserve all models
+cybermlx uninstall --remove-model
+cybermlx uninstall --remove-model --yes
+```
+
+`--remove-shared-models` additionally removes the compatible base and DFlash2 draft and therefore implies `--remove-model`. Inferrax is separately installed and is never removed. A Homebrew installation delegates the final binary removal to `brew uninstall cybermlx`; standalone installations can also use `sh install.sh --uninstall`.
 
 ## Build from source
 
@@ -112,6 +129,7 @@ CyberMLX is an independent community project and is not affiliated with or endor
 
 - [Getting started](docs/getting-started.md)
 - [Troubleshooting](docs/troubleshooting.md)
+- [Cleanup and uninstall](docs/uninstall.md)
 - [Architecture and integrity model](docs/architecture.md)
 - [Apple Silicon tuning](docs/apple-silicon-tuning.md)
 - [Release and Homebrew publishing](docs/distribution.md)

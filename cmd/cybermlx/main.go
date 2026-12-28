@@ -14,6 +14,7 @@ import (
 	"github.com/ruimya/cybermlx/internal/bench"
 	"github.com/ruimya/cybermlx/internal/buildmodel"
 	"github.com/ruimya/cybermlx/internal/doctor"
+	"github.com/ruimya/cybermlx/internal/lifecycle"
 	"github.com/ruimya/cybermlx/internal/recipe"
 	runtimecmd "github.com/ruimya/cybermlx/internal/runtime"
 	setupcmd "github.com/ruimya/cybermlx/internal/setup"
@@ -40,6 +41,8 @@ Commands:
   serve      Start an OpenAI-compatible Inferrax endpoint
   chat       Start an interactive Inferrax chat
   bench      Benchmark a running CyberMLX endpoint
+  clean      Preview or remove temporary downloads and build data
+  uninstall  Remove CyberMLX safely while preserving shared models by default
   version    Print build version information
   help       Show this help
 
@@ -224,6 +227,52 @@ func benchCommand(ctx context.Context, r *recipe.Recipe, args []string) int {
 	return 0
 }
 
+func cleanCommand(r *recipe.Recipe, args []string) int {
+	flags := newFlags("clean", "Preview or remove CyberMLX caches, interrupted builds, and partial downloads. Models are always preserved.")
+	common := addCommon(flags)
+	yes := flags.Bool("yes", false, "remove the listed temporary data")
+	if err := flags.Parse(args); err != nil {
+		return 2
+	}
+	paths, err := resolve(r, common)
+	if err != nil {
+		return fail(err)
+	}
+	plan, err := lifecycle.CleanPlan(paths)
+	if err != nil {
+		return fail(err)
+	}
+	if err := lifecycle.Apply(plan, *yes, os.Stdout); err != nil {
+		return fail(err)
+	}
+	return 0
+}
+
+func uninstallCommand(r *recipe.Recipe, args []string) int {
+	flags := newFlags("uninstall", "Preview or remove CyberMLX. Models are preserved unless an explicit model-removal flag is provided.")
+	common := addCommon(flags)
+	yes := flags.Bool("yes", false, "perform the displayed removals")
+	removeModel := flags.Bool("remove-model", false, "also remove the converted Cyber model")
+	removeShared := flags.Bool("remove-shared-models", false, "also remove the compatible base and DFlash2 draft; implies --remove-model")
+	if err := flags.Parse(args); err != nil {
+		return 2
+	}
+	paths, err := resolve(r, common)
+	if err != nil {
+		return fail(err)
+	}
+	plan, err := lifecycle.UninstallPlan(paths, lifecycle.UninstallOptions{
+		RemoveModel: *removeModel, RemoveShared: *removeShared,
+	})
+	if err != nil {
+		return fail(err)
+	}
+	if err := lifecycle.Apply(plan, *yes, os.Stdout); err != nil {
+		return fail(err)
+	}
+	return 0
+}
+
 func fail(err error) int {
 	if err == nil {
 		return 0
@@ -263,6 +312,10 @@ func run(ctx context.Context, args []string) int {
 		return runtimeCommand(r, args[0], args[1:])
 	case "bench":
 		return benchCommand(ctx, r, args[1:])
+	case "clean":
+		return cleanCommand(r, args[1:])
+	case "uninstall":
+		return uninstallCommand(r, args[1:])
 	default:
 		fmt.Fprintf(os.Stderr, "cybermlx: unknown command %q\n\n", args[0])
 		fmt.Fprint(os.Stderr, usage)

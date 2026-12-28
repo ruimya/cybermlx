@@ -25,4 +25,8 @@ Users can then install with:
 brew install ruimya/tap/cybermlx
 ```
 
+This tap is the appropriate first distribution channel for a specialized project. After stable releases, public usage, and repository review, the same formula can be proposed to `homebrew-core`; the project should not depend on core acceptance for its initial release.
+
+The formula owns only the executable. Its caveats direct users to `cybermlx doctor`, explain that models remain under `~/Models`, and point to the preview-first uninstall flow. Model files must never be placed in the Homebrew Cellar.
+
 Official Developer ID signing and notarization can replace the ad-hoc signature later by adding signing secrets to the release workflow. Checksums remain mandatory either way.

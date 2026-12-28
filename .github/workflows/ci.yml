@@ -18,6 +18,8 @@ jobs:
           cache: true
       - name: Check formatting
         run: test -z "$(gofmt -l .)"
+      - name: Check distribution scripts
+        run: sh -n install.sh scripts/release.sh scripts/render-homebrew.sh
       - name: Vet
         run: go vet ./...
       - name: Test
@@ -26,3 +28,7 @@ jobs:
         run: CGO_ENABLED=0 go build -trimpath -o /tmp/cybermlx ./cmd/cybermlx
       - name: Smoke test embedded recipe
         run: /tmp/cybermlx build --dry-run
+      - name: Check Homebrew formula template
+        run: |
+          ./scripts/render-homebrew.sh 0.0.0 "$(printf '0%.0s' {1..64})" /tmp/cybermlx.rb
+          ruby -c /tmp/cybermlx.rb

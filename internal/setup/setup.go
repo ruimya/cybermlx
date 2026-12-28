@@ -70,7 +70,7 @@ func Run(ctx context.Context, r *recipe.Recipe, paths recipe.Paths, options Opti
 	}
 	inferrax := runtimecmd.ResolveInferrax(paths)
 	if info, err := os.Stat(inferrax); err != nil || !info.Mode().IsRegular() || info.Mode()&0o111 == 0 {
-		return fmt.Errorf("Inferrax is required before model setup\nInstall the prebuilt Inferrax UI from https://github.com/fellowgeek/inferrax-ui, or install Inferrax 0.1.1+ at %s", paths.Inferrax)
+		return fmt.Errorf("Inferrax is required before model setup\nNo-compiler installation:\n1. Download https://github.com/fellowgeek/inferrax-ui/releases/latest\n2. Move Inferrax UI.app to /Applications\n3. Run cybermlx doctor, then retry setup\nAdvanced: install Inferrax 0.1.1+ at %s", paths.Inferrax)
 	}
 	if options.Workers <= 0 {
 		options.Workers = 4

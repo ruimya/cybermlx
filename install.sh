@@ -6,6 +6,25 @@ version=${CYBERMLX_VERSION:-latest}
 install_dir=${CYBERMLX_INSTALL_DIR:-"$HOME/.local/bin"}
 archive=cybermlx-darwin-arm64.tar.gz
 
+case "${1:-}" in
+  "") ;;
+  --uninstall)
+    target="$install_dir/cybermlx"
+    if [ -e "$target" ] || [ -L "$target" ]; then
+      rm -f "$target"
+      echo "Removed $target"
+    else
+      echo "CyberMLX is not installed at $target"
+    fi
+    echo "Models under ~/Models were preserved. Use 'cybermlx uninstall' before removing the binary when model cleanup is desired."
+    exit 0
+    ;;
+  *)
+    echo "usage: $0 [--uninstall]" >&2
+    exit 2
+    ;;
+esac
+
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "CyberMLX supports macOS only." >&2
   exit 1

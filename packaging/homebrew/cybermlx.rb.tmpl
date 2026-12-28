@@ -4,6 +4,8 @@ class Cybermlx < Formula
   version "@VERSION@"
   license "Apache-2.0"
 
+  depends_on macos: :sonoma
+
   on_arm do
     url "https://github.com/ruimya/cybermlx/releases/download/v@VERSION@/cybermlx-darwin-arm64.tar.gz"
     sha256 "@ARM64_SHA256@"
@@ -15,6 +17,20 @@ class Cybermlx < Formula
 
   def install
     bin.install "cybermlx"
+  end
+
+  def caveats
+    <<~EOS
+      CyberMLX stores models separately under ~/Models. Homebrew upgrades and
+      uninstalls never delete those files.
+
+      Start with:
+        cybermlx doctor
+        cybermlx setup
+
+      Before uninstalling, preview optional data cleanup with:
+        cybermlx uninstall --remove-model
+    EOS
   end
 
   test do

@@ -36,5 +36,6 @@ internal/buildmodel/   compatibility plan, APFS clone, and patching
 internal/verify/       independent output verification
 internal/runtime/      Inferrax presets and execution
 internal/setup/        idempotent first-run orchestration
+internal/lifecycle/    preview-first cleanup and uninstall safety
 internal/bench/        local defensive-task performance checks
 ```

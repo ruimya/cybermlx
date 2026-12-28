@@ -35,6 +35,7 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go -C "$root" build \
   -o "$package/cybermlx" ./cmd/cybermlx
 
 codesign --force --sign - "$package/cybermlx"
+codesign --verify --strict "$package/cybermlx"
 cp "$root/LICENSE" "$root/README.md" "$package/"
 tar -czf "$dist/$archive" -C "$package" cybermlx LICENSE README.md
 rm -rf "$package"
@@ -42,5 +43,6 @@ rm -rf "$package"
 checksum=$(shasum -a 256 "$dist/$archive" | awk '{ print $1 }')
 printf '%s  %s\n' "$checksum" "$archive" > "$dist/checksums.txt"
 "$root/scripts/render-homebrew.sh" "$version" "$checksum" "$dist/cybermlx.rb"
+ruby -c "$dist/cybermlx.rb" >/dev/null
 
 echo "Release assets written to $dist"
