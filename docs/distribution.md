@@ -1,6 +1,8 @@
 # Release and Homebrew publishing
 
-Users should receive a prebuilt arm64 binary. They should not need Go, Python, Rust, Xcode, or Cargo.
+Users receive prebuilt arm64 `cybermlx` and `inferrax` executables in one verified archive. They do not need Go, Python, Rust, Xcode, or Cargo.
+
+Inferrax remains a separate executable; it is not embedded into the Go binary or committed as a Mach-O file. `scripts/inferrax-version.sh` pins v0.1.1 to immutable commit `122c14fdf2414d1f97b5277ca21e477320c1ff1d`. The release job compiles that source for `aarch64-apple-darwin` in an isolated build/cache directory, validates its reported version and architecture, signs it, includes the MIT license, and deletes the temporary Rust build tree.
 
 ## GitHub release
 
@@ -8,7 +10,7 @@ Users should receive a prebuilt arm64 binary. They should not need Go, Python, R
 2. Tag the intended commit, for example `v0.2.0`.
 3. Push the tag.
 
-The release workflow runs tests and vet, builds a stripped arm64 binary with embedded version metadata, applies an ad-hoc macOS signature, creates a tarball, and publishes `checksums.txt`.
+The release workflow runs tests and vet, builds both pinned arm64 executables, applies ad-hoc macOS signatures, creates one tarball with both licenses and provenance, and publishes `checksums.txt`.
 
 ```bash
 git tag -s v0.2.0 -m "CyberMLX v0.2.0"
@@ -27,6 +29,8 @@ brew install ruimya/tap/cybermlx
 
 This tap is the appropriate first distribution channel for a specialized project. After stable releases, public usage, and repository review, the same formula can be proposed to `homebrew-core`; the project should not depend on core acceptance for its initial release.
 
-The formula owns only the executable. Its caveats direct users to `cybermlx doctor`, explain that models remain under `~/Models`, and point to the preview-first uninstall flow. Model files must never be placed in the Homebrew Cellar.
+The formula owns both executables and their licenses. Its caveats direct users to the single guided entry point, `cybermlx setup`, and explain that models remain under `~/Models`. Model files must never be placed in the Homebrew Cellar.
+
+For an audited local release, a maintainer may set `INFERAX_BINARY` and `INFERAX_LICENSE_FILE` before invoking `scripts/release.sh`; the helper still validates the binary's version and arm64 Mach-O architecture. Ordinary release CI builds from the pinned source commit.
 
 Official Developer ID signing and notarization can replace the ad-hoc signature later by adding signing secrets to the release workflow. Checksums remain mandatory either way.

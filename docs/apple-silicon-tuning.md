@@ -1,13 +1,55 @@
 # Apple Silicon tuning
 
-The defaults reflect measured behavior on an M5 Pro rather than theoretical maximum context length.
+The defaults reflect measured M5 Pro behavior. Use `balanced` first; it already enables the optimizations that improved this machine without changing the underlying Cyber weights.
 
-| Preset | Context | KV cache | DFlash2 | Activation quantization | Intended use |
-|---|---:|---|---|---|---|
-| balanced | 64K | FP16 | on | auto | Default interactive and agent use |
-| fast | 32K | INT8 | on | auto | Lower memory pressure and high throughput |
-| quality | 64K | FP16 | off | off | Precision comparisons and regression checks |
+## Presets
 
-FP16 KV cache improves cache precision but consumes more unified memory as context grows. A configured 64K ceiling does not reserve the full cache immediately, yet long concurrent sessions can still create substantial pressure. Keep concurrency at one for the 35B-A3B model unless measurements on the target Mac justify more.
+| Model / preset | Context | KV cache | DFlash2 | Activation quantization | Thinking | Expert cache |
+|---|---:|---|---|---|---|---:|
+| Inkling `balanced` | 64K | FP16 | MXFP8 | auto | medium | 16 GiB |
+| Inkling `fast` | 32K | FP16 | MXFP8 | auto | off | 16 GiB |
+| Inkling `quality` | 64K | FP16 | off | off | medium | 16 GiB |
+| Qwen `balanced` | 64K | FP16 | MXFP4 | auto | off | 20 GiB |
+| Qwen `fast` | 32K | INT8 | MXFP4 | auto | off | 20 GiB |
+| Qwen `quality` | 64K | FP16 | off | off | off | 20 GiB |
 
-DFlash2 changes decoding performance, not the underlying Cyber weights. Always compare direct and speculative decoding when diagnosing output differences.
+Inkling also uses one prefix-cache entry. Both API presets keep concurrency at one.
+
+## Which precision matters
+
+FP16 KV cache improves attention-cache precision; it does not turn model weights into FP16. Its memory cost grows with actual context and concurrency.
+
+Inkling's model weights intentionally remain mixed:
+
+- the compatible base keeps its existing 4-bit/NVFP4 and upstream mixed-precision layout;
+- the 20 Cyber-edited `o_proj` roots remain 8-bit;
+- converting the entire base to 8-bit is not expected to add equivalent Cyber quality and would materially increase bandwidth and storage.
+
+`quality` disables speculative decoding and activation quantization for regression comparisons. It is not automatically more useful for every task, and it will be slower.
+
+## Context sizing
+
+64K is the tested default ceiling, not a guaranteed usable prompt size under arbitrary load. Reduce to `fast` when:
+
+- memory pressure or swap becomes persistent;
+- other large applications must remain open;
+- time to first token grows unacceptably;
+- a client creates unexpectedly large histories.
+
+Keep one server per model and one concurrent generation until your own measurements justify more. Two loaded models can consume substantially more memory than either model's individual benchmark.
+
+## Measured reference points
+
+On the project M5 Pro:
+
+- Inkling Cyber `balanced`: 64K startup succeeded, roughly 73.7 tok/s, 352 ms TTFT, 52.2% DFlash2 acceptance, and about 19.4 GiB peak physical memory.
+- Qwen Cyber `fast`: roughly 119.4 tok/s end-to-end and 127.5 tok/s decode with DFlash2, and about 19.5 GiB peak physical memory.
+
+These runs used different presets and are not a controlled quality comparison. Treat them as sizing references, not universal benchmarks.
+
+Inspect exactly what will run:
+
+```bash
+cybermlx serve inkling --dry-run
+cybermlx serve qwen --preset fast --dry-run
+```

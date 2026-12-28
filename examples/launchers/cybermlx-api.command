@@ -1,4 +1,5 @@
 #!/bin/zsh -f
 set -eu
 
-exec cybermlx serve --preset balanced
+model="${CYBERMLX_MODEL:-inkling}"
+exec cybermlx serve "$model" --preset balanced

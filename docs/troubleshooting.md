@@ -3,7 +3,8 @@
 Start with:
 
 ```bash
-cybermlx doctor
+cybermlx models
+cybermlx doctor inkling
 ```
 
 ## `cybermlx: command not found`
@@ -14,36 +15,63 @@ Add the default install directory to your shell path:
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-## Inferrax is missing
+## A required program component is missing
 
-Run `cybermlx doctor` for the current paths and fixes. The no-compiler route is:
+Run `cybermlx doctor inkling` for a concrete fix. All required components are included with CyberMLX, so no local compilation is needed:
 
-1. Download Inferrax UI from `https://github.com/fellowgeek/inferrax-ui/releases/latest`.
-2. Move `Inferrax UI.app` to `/Applications`.
-3. Run `cybermlx doctor` again.
+```bash
+brew reinstall ruimya/tap/cybermlx
+```
 
-Alternatively, install Inferrax 0.1.1+ from `https://github.com/erfanzar/inferrax`. A standalone binary can live at `~/Models/Inferrax/inferrax` or be selected with `--inferrax /path/to/inferrax`.
-
-Inferrax UI 0.1.0 supports the `balanced` and `quality` presets. The `fast` preset uses INT8 KV cache and therefore requires Inferrax 0.1.1 or newer.
+For a standalone install, rerun the CyberMLX installer. It verifies the release archive and restores every managed program component. Models under `~/Models` are not changed.
 
 ## Download interruption
 
-Run the same `cybermlx setup --yes` command again. Verified files are reused and partial downloads resume. To use a local proxy:
+Run the same setup command again. Verified files are reused and partial downloads resume. For Inkling with a local proxy:
 
 ```bash
-cybermlx setup --yes --proxy http://127.0.0.1:7890
+cybermlx setup inkling --yes --proxy http://127.0.0.1:7890
 ```
 
 Private or gated repositories can use `HF_TOKEN`; the token is stripped when a download redirects to another host.
 
 ## A `.building` directory remains
 
-CyberMLX intentionally does not delete interrupted conversion output automatically. Preview and remove temporary data safely with `cybermlx clean`, then `cybermlx clean --yes`. A completed output is preserved.
+CyberMLX intentionally does not delete interrupted conversion output automatically. Preview and remove temporary data safely with `cybermlx clean inkling`, then repeat with `--yes`. A completed output is preserved.
+
+## `unknown recipe` or the wrong model starts
+
+Use the short alias immediately after the command:
+
+```bash
+cybermlx serve inkling
+cybermlx serve qwen
+```
+
+Omitting the alias selects Inkling. `--recipe inkling` is also supported.
+
+## Inkling overlay verification fails
+
+Run a complete check:
+
+```bash
+cybermlx verify inkling
+```
+
+Do not manually edit `config.json`, `hf_quant_config.json`, `CYBER_SPLICE_MANIFEST.json`, `model.safetensors.index.json`, or `model-cyber-overlay.safetensors`. If any pinned file is damaged, preview `cybermlx remove inkling`, confirm it with `--yes`, and rerun setup. The compatible base and DFlash2 are preserved by default.
 
 ## Homebrew uninstall left models behind
 
-This is intentional: Homebrew owns the executable, not user data under `~/Models`. Reinstall the binary if necessary, run `cybermlx uninstall --remove-model` to preview, then repeat with `--yes`. Add `--remove-shared-models` only when the compatible base and DFlash2 are no longer used elsewhere.
+This is intentional: Homebrew owns the executable, not user data under `~/Models`. To remove one generated model while retaining the tool, use `cybermlx remove inkling`, review the preview, and repeat with `--yes`. Add `--remove-shared-models` only when its compatible base and DFlash2 are no longer used elsewhere.
 
 ## Memory pressure at long context
 
-Use `--preset fast` for 32K context and INT8 KV cache. Keep concurrency at one unless measurements on the target Mac justify more.
+Use `--preset fast` for 32K context. Qwen fast uses INT8 KV; Inkling fast deliberately keeps FP16 KV. Keep concurrency at one unless measurements on the target Mac justify more.
+
+## Port already in use
+
+Inkling defaults to 18082 and Qwen to 18080. Override the local port when necessary:
+
+```bash
+cybermlx serve inkling --port 18083
+```

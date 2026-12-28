@@ -1,77 +1,110 @@
 # Getting started
 
-## 1. Install the binary
+## 1. Install CyberMLX
 
-Homebrew is recommended because it handles installation, upgrades, and binary removal:
+Homebrew installs CyberMLX:
 
 ```bash
 brew install ruimya/tap/cybermlx
 ```
 
-Alternatively, use `install.sh` from a tagged GitHub release, or download `cybermlx-darwin-arm64.tar.gz` and verify it against `checksums.txt` yourself. No language runtime is required.
+CyberMLX includes everything needed to run supported models. It has no runtime dependency on Go, Python, or Rust and requires no separate compiler or inference-engine installation.
 
-## 2. Install Inferrax
+## 2. Run guided setup
 
-CyberMLX prepares model data but does not redistribute the Inferrax engine. The easiest no-compiler route is the prebuilt [Inferrax UI](https://github.com/fellowgeek/inferrax-ui/releases/latest); move the app to `/Applications`, and CyberMLX detects its bundled engine automatically.
-
-For the newest performance features, install [Inferrax](https://github.com/erfanzar/inferrax) 0.1.1 or newer and place the executable at:
-
-```text
-~/Models/Inferrax/inferrax
+```bash
+cybermlx setup
 ```
 
-Any other location works with `--inferrax`. A standalone engine takes precedence over the Inferrax UI fallback.
+This is the only command required after installation. CyberMLX selects the recommended Inkling model, prints the model location and estimated download, then asks for confirmation. Pressing Enter at the `[y/N]` prompt cancels without changing files.
 
-## 3. Diagnose before downloading
+For automation, skip the prompt explicitly:
+
+```bash
+cybermlx setup --yes
+```
+
+Choose Qwen only when higher throughput matters more than the recommended quality/precision balance:
+
+```bash
+cybermlx setup qwen
+```
+
+Use `cybermlx models` to compare supported options. `cybermlx doctor` is a troubleshooting command rather than a required onboarding step.
+
+On a clean machine, Inkling downloads about 18.5 GB and Qwen about 37.4 GB. Downloads resume after interruption, every source file or range is verified, and temporary Cyber ranges are removed after the final full check.
+
+Use a proxy if needed:
+
+```bash
+cybermlx setup --proxy http://127.0.0.1:7890
+```
+
+For a non-interactive setup through a proxy:
+
+```bash
+cybermlx setup --yes --proxy http://127.0.0.1:7890
+```
+
+For an external model root:
+
+```bash
+cybermlx setup --models-root /Volumes/FastSSD/Models
+```
+
+Use the same `--models-root` on later commands.
+
+## 3. Chat or start the local API
+
+For a terminal chat:
+
+```bash
+cybermlx chat
+```
+
+For an OpenAI-compatible API:
+
+```bash
+cybermlx serve
+```
+
+The default `balanced` preset selects 64K, FP16 KV cache, MXFP8 DFlash2, medium thinking, a 16 GiB expert cache, and one prefix-cache entry for Inkling.
+
+Connect with:
+
+- Base URL: `http://127.0.0.1:18082/v1`
+- Model ID: `Inkling-2-Mini-Cyber`
+- API key: any non-empty placeholder if the client requires one
+
+For Qwen:
+
+```bash
+cybermlx serve qwen
+```
+
+- Base URL: `http://127.0.0.1:18080/v1`
+- Model ID: `Qwen4-35B-A3B-Cyber`
+
+To inspect without launching:
+
+```bash
+cybermlx serve inkling --dry-run
+```
+
+If setup or startup reports a missing prerequisite, run:
 
 ```bash
 cybermlx doctor
 ```
 
-Every missing item includes a concrete fix. JSON is available for automation:
+JSON diagnostics are available with `cybermlx doctor --json`.
+
+## 4. Verify or remove later
 
 ```bash
-cybermlx doctor --json
+cybermlx verify inkling
+cybermlx clean inkling
+cybermlx remove inkling
 ```
 
-Pinned model requirements are installed automatically by `setup --yes`. Inferrax is kept separate because upstream does not currently provide a Homebrew formula or a verified standalone release asset that CyberMLX can safely install without compiling; `doctor` therefore gives the direct UI download route instead of silently running an unpinned installer.
-
-## 4. Preview and execute setup
-
-```bash
-cybermlx setup
-cybermlx setup --yes
-```
-
-The first command is read-only. The second may download roughly 37–38 GB on a completely new machine. Files are pinned and verified, and interrupted downloads resume.
-
-After the final full verification, temporary Cyber delta ranges are removed automatically. Pass `--keep-cache` only when you expect to rebuild soon.
-
-For a non-default model root:
-
-```bash
-cybermlx setup --models-root /Volumes/FastSSD/Models --yes
-```
-
-## 5. Run and connect clients
-
-```bash
-cybermlx serve --preset balanced
-```
-
-Connect an OpenAI-compatible client to:
-
-```text
-http://127.0.0.1:18080/v1
-```
-
-Use model name `Qwen4-35B-A3B-Cyber`. If a client requires an API key for a local endpoint, use any non-empty placeholder.
-
-## 6. Clean up or uninstall
-
-```bash
-cybermlx clean
-cybermlx uninstall
-```
-
-Both commands are previews by default. See [Cleanup and uninstall](uninstall.md) for confirmed removal and model-retention options.
+`clean` and `remove` are previews until `--yes` is supplied. `remove` keeps CyberMLX, the compatible base, and the DFlash2 draft by default.

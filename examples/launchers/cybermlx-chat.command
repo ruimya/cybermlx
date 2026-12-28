@@ -1,4 +1,5 @@
 #!/bin/zsh -f
 set -eu
 
-exec cybermlx chat --preset balanced
+model="${CYBERMLX_MODEL:-inkling}"
+exec cybermlx chat "$model" --preset balanced

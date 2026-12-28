@@ -1,58 +1,63 @@
-# Cleanup and uninstall
+# Cleanup, model removal, and uninstall
 
-CyberMLX separates four kinds of data so users can choose exactly what to remove:
+CyberMLX separates model data from package-managed executables:
 
-| Data | Default action | Reason |
+| Action | Removes | Preserves by default |
 |---|---|---|
-| Cyber delta cache, interrupted builds, partial downloads | removed by `clean --yes` | reproducible temporary data |
-| Converted Cyber model | preserved | expensive to rebuild |
-| Compatible base and DFlash2 draft | preserved | may be shared by other tools |
-| Inferrax or Inferrax UI | never removed | separately installed software |
+| `cybermlx clean <model>` | temporary ranges, interrupted build, partial downloads | every completed model, base, draft, tools |
+| `cybermlx remove <model>` | selected Cyber model and its temporary data | compatible base, draft, CyberMLX program files |
+| package uninstall | all managed CyberMLX program files | everything under `~/Models` |
 
-## Temporary cleanup
+Model cleanup and removal are previews until `--yes` is supplied. The preview reports exact paths and logical sizes.
 
-Preview first, then repeat with confirmation:
-
-```bash
-cybermlx clean
-cybermlx clean --yes
-```
-
-The preview reports logical sizes. APFS-cloned model files may share physical blocks, so deleting a logical 20 GiB tree can release less than 20 GiB of physical space. Do not run cleanup while `setup` or `build` is active; CyberMLX refuses cleanup when it detects an active build lock.
-
-## Remove CyberMLX
-
-The default uninstall removes temporary CyberMLX data and a standalone `~/.local/bin/cybermlx` executable. It preserves every completed model:
+## Clean temporary data
 
 ```bash
-cybermlx uninstall
-cybermlx uninstall --yes
+cybermlx clean inkling
+cybermlx clean inkling --yes
+
+cybermlx clean qwen
+cybermlx clean qwen --yes
 ```
 
-To remove the generated Cyber model as well:
+CyberMLX refuses confirmed cleanup while the selected recipe has an active build lock.
+
+## Remove one generated model
 
 ```bash
-cybermlx uninstall --remove-model
-cybermlx uninstall --remove-model --yes
+cybermlx remove inkling
+cybermlx remove inkling --yes
 ```
 
-To also remove the compatible base and DFlash2 draft:
+The compatible base and DFlash2 draft remain available for other MLX tools or a fast rebuild.
+
+To remove those shared inputs too:
 
 ```bash
-cybermlx uninstall --remove-shared-models
-cybermlx uninstall --remove-shared-models --yes
+cybermlx remove inkling --remove-shared-models
+cybermlx remove inkling --remove-shared-models --yes
 ```
 
-`--remove-shared-models` implies `--remove-model`. Review the preview carefully because the shared models may be useful to Inferrax UI or other MLX tools.
+Review this preview carefully. Qwen and Inkling currently use separate bases and drafts, but another local tool may still depend on them.
 
-For a Homebrew installation, CyberMLX cleans only the selected data and then prints the package-manager command:
+## Uninstall the package
+
+For Homebrew:
 
 ```bash
 brew uninstall cybermlx
 ```
 
-Homebrew intentionally does not remove anything under `~/Models`. A standalone install can alternatively remove only the binary with:
+For the standalone installer:
 
 ```bash
 sh install.sh --uninstall
 ```
+
+The standalone installer records the SHA-256 of each managed program component. Uninstall removes a component only when the current file still matches the managed hash. A user-modified file is preserved, and any pre-existing file replaced during installation is restored.
+
+Neither method removes `~/Models`. Run the desired `cybermlx remove` commands before uninstalling the package if model space should also be reclaimed.
+
+## APFS size notes
+
+The preview reports logical size. Converted models use APFS clones when supported, so unchanged blocks may be shared with the compatible base. Deleting a logical 20 GiB tree may release much less physical space. Conversely, deleting the base can release less than its apparent size while a Cyber clone still references shared blocks.
