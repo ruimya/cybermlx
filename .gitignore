@@ -1,6 +1,53 @@
+# macOS metadata
 .DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editors and local workspace state
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.direnv/
+.env
+.env.*
+!.env.example
+go.work
+go.work.sum
+
+# Go, Rust, and release artifacts
 /bin/
 /dist/
+/target/
+/cybermlx
+/inferrax
 /coverage.out
+/coverage/
+*.coverprofile
 *.test
+*.prof
+*.dSYM/
+
+# Temporary and diagnostic output
+/.cache/
+/.tmp/
+/tmp/
+*.log
+*.tmp
+*.partial
+*.bak
 benchmark-*.json
+
+# Model data must stay outside the repository
+/Models/
+/.cybermlx/
+*.safetensors
+*.gguf
+
+# Incidental Python environments used for model inspection
+.venv/
+venv/
+__pycache__/
+*.py[cod]
