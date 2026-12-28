@@ -1,0 +1,13 @@
+{
+  "id": "0xroyce/Inkling-2-Mini-Cyber-MLX-4bit",
+  "sha": "41732f51e315c1572002a3d3d2b7954a353bbb67",
+  "siblings": [
+    {"rfilename":"CYBER_SPLICE_MANIFEST.json","blobId":"559bdb1ca4b2b332a64c5b7968db5aca472c9231","size":5414},
+    {"rfilename":"config.json","blobId":"6f4ac779e6cf6a7d0f611772052c01906656a4ad","size":81663},
+    {"rfilename":"hf_quant_config.json","blobId":"ec915fa4d2b07bfe26240f71e981d34778022baf","size":67924},
+    {"rfilename":"model-00001-of-00004.safetensors","blobId":"38ab0e9e3ac21c6a40879074b4b52e6394263b7e","size":5377770172,"lfs":{"sha256":"4ac360d874dae8239bb14d122014dfbbde6fce9a67bedc30761a75009df954f8","size":5377770172}},
+    {"rfilename":"model-00002-of-00004.safetensors","blobId":"afe1aaa6413cb9505ef4e1c34fb1a61afda4b0f3","size":5398166472,"lfs":{"sha256":"8e3926d3426688f04331ace6238ebd05d4c28fbf5d32babc71ddd5a7369aab28","size":5398166472}},
+    {"rfilename":"model-00003-of-00004.safetensors","blobId":"8f927bb1a1a7d97fce08467fea6483f9c91e16c5","size":5312759563,"lfs":{"sha256":"1a4114bbbd1c1688532b45bb242cda654c36871841542ed63f6c2baa1355c231","size":5312759563}},
+    {"rfilename":"model-00004-of-00004.safetensors","blobId":"10649f1c49b8286f797db1448ee109fe70e11b59","size":1247956619,"lfs":{"sha256":"d3fa0638f62d097dca23c129526e1cbf9164cfb745887ab870f0d39b88ef044c","size":1247956619}}
+  ]
+}

@@ -26,14 +26,10 @@ type Report struct {
 	OS           string  `json:"os"`
 	Architecture string  `json:"architecture"`
 	MemoryGiB    float64 `json:"memory_gib,omitempty"`
+	Model        string  `json:"model"`
 	ModelsRoot   string  `json:"models_root"`
 	FreeDiskGB   float64 `json:"free_disk_gb"`
 	Checks       []Check `json:"checks"`
-}
-
-func regular(path string) bool {
-	info, err := os.Stat(path)
-	return err == nil && info.Mode().IsRegular()
 }
 
 func directory(path string) bool {
@@ -66,17 +62,24 @@ func freeDiskGB(path string) float64 {
 
 func Inspect(r *recipe.Recipe, paths recipe.Paths) Report {
 	inferrax := runtimecmd.ResolveInferrax(paths)
+	_, inferraxErr := runtimecmd.InferraxVersion(inferrax)
+	engineDetail := "ready"
+	if inferraxErr != nil {
+		engineDetail = "unavailable or incompatible"
+	}
+	setupCommand := fmt.Sprintf("cybermlx setup %s", r.ShortName())
 	checks := []Check{
 		{Name: "macOS", OK: runtime.GOOS == "darwin", Detail: runtime.GOOS, Fix: "CyberMLX currently supports macOS only."},
 		{Name: "Apple Silicon", OK: runtime.GOARCH == "arm64", Detail: runtime.GOARCH, Fix: "MLX requires an Apple Silicon Mac (M1 or newer)."},
-		{Name: "Inferrax", OK: regular(inferrax), Detail: inferrax, Fix: fmt.Sprintf(
-			"No compiler required:\n1. Download Inferrax UI: https://github.com/fellowgeek/inferrax-ui/releases/latest\n2. Move Inferrax UI.app to /Applications\n3. Run: cybermlx doctor\nAdvanced: place Inferrax 0.1.1+ at %s or pass --inferrax.", paths.Inferrax)},
-		{Name: "compatible base model", OK: download.ModelReady(r.BaseManifest, paths.Base), Detail: paths.Base, Fix: "CyberMLX installs and verifies this automatically. Run: cybermlx setup --yes"},
-		{Name: "Cyber model", OK: directory(paths.Output), Detail: paths.Output, Fix: "CyberMLX builds this automatically. Run: cybermlx setup --yes"},
-		{Name: "DFlash2 draft", OK: download.ModelReady(r.DraftManifest, paths.Draft), Detail: paths.Draft, Fix: "CyberMLX installs and verifies this automatically. Run: cybermlx setup --yes"},
+		{Name: "inference support", OK: inferraxErr == nil, Detail: engineDetail, Fix: fmt.Sprintf(
+			"Reinstall CyberMLX to restore its managed components; no compiler is required:\n  Homebrew: brew reinstall ruimya/tap/cybermlx\n  Standalone: rerun install.sh\nThen run: cybermlx doctor %s",
+			r.ShortName())},
+		{Name: "compatible base model", OK: download.ModelReady(r.BaseManifest, paths.Base), Detail: paths.Base, Fix: "CyberMLX installs and verifies this automatically. Run: " + setupCommand},
+		{Name: "Cyber model", OK: directory(paths.Output), Detail: paths.Output, Fix: "CyberMLX builds this automatically. Run: " + setupCommand},
+		{Name: "DFlash2 draft", OK: download.ModelReady(r.DraftManifest, paths.Draft), Detail: paths.Draft, Fix: "CyberMLX installs and verifies this automatically. Run: " + setupCommand},
 	}
 	return Report{
-		OS: runtime.GOOS, Architecture: runtime.GOARCH, MemoryGiB: memoryGiB(),
+		OS: runtime.GOOS, Architecture: runtime.GOARCH, MemoryGiB: memoryGiB(), Model: r.Runtime.ModelName,
 		ModelsRoot: paths.ModelsRoot, FreeDiskGB: freeDiskGB(paths.ModelsRoot), Checks: checks,
 	}
 }
@@ -98,7 +101,7 @@ func (r Report) String() string {
 	if r.MemoryGiB > 0 {
 		fmt.Fprintf(&output, ", %.0f GiB unified memory", r.MemoryGiB)
 	}
-	fmt.Fprintf(&output, "\nmodels: %s\nfree disk: %.2f GB\n\n", r.ModelsRoot, r.FreeDiskGB)
+	fmt.Fprintf(&output, "\nmodel: %s\nmodels: %s\nfree disk: %.2f GB\n\n", r.Model, r.ModelsRoot, r.FreeDiskGB)
 	for _, check := range r.Checks {
 		state := "OK"
 		if !check.OK {

@@ -13,6 +13,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -376,4 +377,30 @@ func (c *Client) EnsureModel(ctx context.Context, manifest recipe.Manifest, dest
 		return parent.Err()
 	}
 	return nil
+}
+
+// EnsureFiles downloads and verifies only the named files from a pinned model
+// manifest. It is used for small conversion metadata without pulling full
+// source checkpoints.
+func (c *Client) EnsureFiles(ctx context.Context, manifest recipe.Manifest, destination string, workers int, progress io.Writer, names ...string) error {
+	wanted := make(map[string]bool, len(names))
+	for _, name := range names {
+		wanted[name] = true
+	}
+	selected := recipe.Manifest{ID: manifest.ID, Revision: manifest.Revision}
+	for _, entry := range manifest.Files {
+		if wanted[entry.Name] {
+			selected.Files = append(selected.Files, entry)
+			delete(wanted, entry.Name)
+		}
+	}
+	if len(wanted) > 0 {
+		missing := make([]string, 0, len(wanted))
+		for name := range wanted {
+			missing = append(missing, name)
+		}
+		sort.Strings(missing)
+		return fmt.Errorf("manifest %s is missing files: %s", manifest.ID, strings.Join(missing, ", "))
+	}
+	return c.EnsureModel(ctx, selected, destination, workers, progress)
 }

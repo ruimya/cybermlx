@@ -1,0 +1,9 @@
+{
+  "id": "incoai/Inkling-2-Mini-DFlash2",
+  "sha": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+  "siblings": [
+    {"rfilename":"README.md","blobId":"37585acb42d4aaf3f23e699fabfbda4ed4d34ab7","size":4660},
+    {"rfilename":"config.json","blobId":"757cd692eced9a0d8a23f13462fa9e4313f4524a","size":1311},
+    {"rfilename":"model.safetensors","blobId":"1fa0f8b0a39cb29945affa2fef31376de2f8a2c3","size":989975616,"lfs":{"sha256":"217980ab00d116693fa5946df7bbfd967caf5fac1f529afd541fbd470ddb54ee","size":989975616}}
+  ]
+}

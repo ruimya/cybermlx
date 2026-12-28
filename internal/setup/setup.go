@@ -2,6 +2,7 @@ package setup
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -33,30 +34,43 @@ func Plan(r *recipe.Recipe, paths recipe.Paths) string {
 	if !directory(paths.Output) {
 		if !download.ModelReady(r.BaseManifest, paths.Base) {
 			downloadBytes += recipe.ManifestBytes(r.BaseManifest)
-			steps = append(steps, fmt.Sprintf("download compatible base (%.2f GB)", float64(recipe.ManifestBytes(r.BaseManifest))/1e9))
+			steps = append(steps, fmt.Sprintf("download the model foundation (%.2f GB)", float64(recipe.ManifestBytes(r.BaseManifest))/1e9))
 		} else {
-			steps = append(steps, "reuse compatible base")
+			steps = append(steps, "reuse the existing model foundation")
 		}
-		steps = append(steps, fmt.Sprintf("download Cyber tensor delta (up to %.2f GB)", float64(r.Selection.EstimatedDeltaBytes)/1e9))
+		steps = append(steps, fmt.Sprintf("download the Cyber customization (up to %.2f GB)", float64(r.Selection.EstimatedDeltaBytes)/1e9))
 		downloadBytes += r.Selection.EstimatedDeltaBytes
-		steps = append(steps, "APFS-clone the base and patch 252 pinned entries")
+		if r.Conversion.EffectiveStrategy() == "overlay" {
+			steps = append(steps, "build the optimized mixed-precision Cyber model")
+		} else {
+			steps = append(steps, "build the optimized Cyber model")
+		}
 	} else {
-		steps = append(steps, "reuse existing converted Cyber model")
+		steps = append(steps, "reuse the existing Cyber model")
 	}
 	if !download.ModelReady(r.DraftManifest, paths.Draft) {
 		downloadBytes += recipe.ManifestBytes(r.DraftManifest)
-		steps = append(steps, fmt.Sprintf("download DFlash2 draft (%.2f GB)", float64(recipe.ManifestBytes(r.DraftManifest))/1e9))
+		steps = append(steps, fmt.Sprintf("download acceleration data (%.2f GB)", float64(recipe.ManifestBytes(r.DraftManifest))/1e9))
 	} else {
-		steps = append(steps, "reuse DFlash2 draft")
+		steps = append(steps, "reuse existing acceleration data")
 	}
-	steps = append(steps, "verify all 252 patched tensor hashes")
+	steps = append(steps, "verify model integrity and Cyber tensor hashes")
 	var output strings.Builder
-	output.WriteString("CyberMLX setup plan\n\n")
-	fmt.Fprintf(&output, "Models: %s\nInferrax: %s\nEstimated network download: %.2f GB\n\n", paths.ModelsRoot, runtimecmd.ResolveInferrax(paths), float64(downloadBytes)/1e9)
+	recommendation := ""
+	if r.ShortName() == "inkling" {
+		recommendation = " (recommended)"
+	}
+	fmt.Fprintln(&output, "CyberMLX guided setup")
+	fmt.Fprintf(&output, "\nModel: %s%s\nModel storage: %s\nReady model: %s\n", r.Runtime.ModelName, recommendation, paths.ModelsRoot, paths.Output)
+	if downloadBytes == 0 {
+		output.WriteString("Estimated download: none\n\n")
+	} else {
+		fmt.Fprintf(&output, "Estimated download: %.2f GB\n\n", float64(downloadBytes)/1e9)
+	}
 	for index, step := range steps {
 		fmt.Fprintf(&output, "%d. %s\n", index+1, step)
 	}
-	output.WriteString("\nNothing has been changed. Run `cybermlx setup --yes` to continue.")
+	output.WriteString("\nNothing has been changed yet.")
 	return output.String()
 }
 
@@ -69,8 +83,8 @@ func Run(ctx context.Context, r *recipe.Recipe, paths recipe.Paths, options Opti
 		return fmt.Errorf("CyberMLX requires macOS on Apple Silicon; detected %s/%s", runtime.GOOS, runtime.GOARCH)
 	}
 	inferrax := runtimecmd.ResolveInferrax(paths)
-	if info, err := os.Stat(inferrax); err != nil || !info.Mode().IsRegular() || info.Mode()&0o111 == 0 {
-		return fmt.Errorf("Inferrax is required before model setup\nNo-compiler installation:\n1. Download https://github.com/fellowgeek/inferrax-ui/releases/latest\n2. Move Inferrax UI.app to /Applications\n3. Run cybermlx doctor, then retry setup\nAdvanced: install Inferrax 0.1.1+ at %s", paths.Inferrax)
+	if _, err := runtimecmd.InferraxVersion(inferrax); err != nil {
+		return errors.New("a required CyberMLX program component is missing or incompatible\nReinstall CyberMLX with Homebrew or rerun its standalone installer; no compiler is required")
 	}
 	if options.Workers <= 0 {
 		options.Workers = 4
@@ -120,6 +134,10 @@ func Run(ctx context.Context, r *recipe.Recipe, paths recipe.Paths, options Opti
 		}
 		fmt.Printf("Cleaned verified delta cache: %s\n", paths.Cache)
 	}
-	fmt.Println("Start the local API with: cybermlx serve --preset balanced")
+	fmt.Printf("\nReady: %s\n", r.Runtime.ModelName)
+	fmt.Printf("  Terminal chat: cybermlx chat %s\n", r.ShortName())
+	fmt.Printf("  Local API:     cybermlx serve %s\n", r.ShortName())
+	fmt.Printf("  API endpoint:  http://127.0.0.1:%d/v1\n", r.Runtime.DefaultPort)
+	fmt.Printf("  Model ID:      %s\n", r.Runtime.ModelName)
 	return nil
 }

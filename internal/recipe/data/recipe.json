@@ -1,9 +1,13 @@
 {
   "schema_version": 1,
   "name": "qwen4-35b-a3b-cyber",
-  "description": "Qwen4-35B-A3B-Cyber 4-bit delta conversion for Inferrax",
+  "aliases": ["qwen", "qwen4"],
+  "description": "Qwen4-35B-A3B-Cyber optimized 4-bit delta conversion",
   "license": "Apache-2.0",
   "precision_bits": 4,
+  "conversion": {
+    "strategy": "inplace"
+  },
   "source": {
     "repo": "sergiogmn/Qwen4-35B-A3B-Cyber-MLX-4bit",
     "revision": "05e94f8e6190eb1eedd5fb60ae1964e1be3b0ef5",
@@ -25,10 +29,11 @@
     "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
     "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
     "manifest": "draft-manifest.json",
-    "path": "MLX/Qwen4-35B-A3B-Dflash2"
+    "path": "MLX/Qwen4-35B-A3B-Dflash2",
+    "format": "mxfp4"
   },
   "output": {
-    "path": "MLX/Qwen4-35B-A3B-Cyber-Inferrax-MLX-4bit",
+    "path": "MLX/Qwen4-35B-A3B-Cyber-MLX-4bit",
     "manifest": "CYBERMLX_CONVERSION.json"
   },
   "cache": {
@@ -49,29 +54,35 @@
     "estimated_delta_bytes": 4380000000
   },
   "runtime": {
-    "inferrax": "Inferrax/inferrax",
     "model_name": "Qwen4-35B-A3B-Cyber",
+    "default_port": 18080,
     "presets": {
       "balanced": {
         "max_model_len": 65536,
         "kv_cache": "fp16",
         "expert_cache_mib": 20480,
         "use_draft": true,
-        "act_quant": "auto"
+        "act_quant": "auto",
+        "thinking": "off",
+        "prefix_cache_entries": 0
       },
       "fast": {
         "max_model_len": 32768,
         "kv_cache": "int8",
         "expert_cache_mib": 20480,
         "use_draft": true,
-        "act_quant": "auto"
+        "act_quant": "auto",
+        "thinking": "off",
+        "prefix_cache_entries": 0
       },
       "quality": {
         "max_model_len": 65536,
         "kv_cache": "fp16",
         "expert_cache_mib": 20480,
         "use_draft": false,
-        "act_quant": "off"
+        "act_quant": "off",
+        "thinking": "off",
+        "prefix_cache_entries": 0
       }
     }
   }

@@ -2,7 +2,7 @@
 
 ## 完成状态
 
-- 目标模型 `Qwen4-35B-A3B-Cyber-Inferrax-MLX-4bit`
+- 目标模型 `Qwen4-35B-A3B-Cyber-MLX-4bit`
 - Cyber 来源 `sergiogmn/Qwen4-35B-A3B-Cyber-MLX-4bit`
 - Cyber 提交 `05e94f8e6190eb1eedd5fb60ae1964e1be3b0ef5`
 - 兼容底座 `lmstudio-community/Qwen4-35B-A3B-MLX-4bit`

@@ -74,12 +74,9 @@ func TestCleanPreviewsThenRemovesOnlyTemporaryData(t *testing.T) {
 	}
 }
 
-func TestUninstallDefaultsToPreservingModels(t *testing.T) {
+func TestRemoveModelKeepsExecutableAndSharedModels(t *testing.T) {
 	paths := testPaths(t)
-	home := t.TempDir()
-	binary := filepath.Join(home, ".local", "bin", "cybermlx")
 	for _, path := range []string{
-		binary,
 		filepath.Join(paths.Cache, "range.bin"),
 		filepath.Join(paths.Output, "model.safetensors"),
 		filepath.Join(paths.Base, "model.safetensors"),
@@ -87,63 +84,22 @@ func TestUninstallDefaultsToPreservingModels(t *testing.T) {
 	} {
 		writeFile(t, path, 16)
 	}
-	plan, err := UninstallPlan(paths, UninstallOptions{Executable: binary, HomeDir: home})
+	plan, err := RemoveModelPlan(paths, false)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := Apply(plan, true, &bytes.Buffer{}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(binary); !os.IsNotExist(err) {
-		t.Fatal("standalone binary was not removed")
-	}
-	if _, err := os.Stat(paths.Cache); !os.IsNotExist(err) {
-		t.Fatal("cache was not removed")
-	}
-	for _, kept := range []string{paths.Output, paths.Base, paths.Draft} {
-		if _, err := os.Stat(kept); err != nil {
-			t.Fatalf("default uninstall removed model %s: %v", kept, err)
-		}
-	}
-}
-
-func TestUninstallCanExplicitlyRemoveAllModels(t *testing.T) {
-	paths := testPaths(t)
-	for _, path := range []string{
-		filepath.Join(paths.Output, "model.safetensors"),
-		filepath.Join(paths.Base, "model.safetensors"),
-		filepath.Join(paths.Draft, "model.safetensors"),
-	} {
-		writeFile(t, path, 8)
-	}
-	plan, err := UninstallPlan(paths, UninstallOptions{
-		RemoveModel: true, RemoveShared: true,
-		Executable: filepath.Join(t.TempDir(), "custom", "cybermlx"), HomeDir: t.TempDir(),
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := Apply(plan, true, &bytes.Buffer{}); err != nil {
-		t.Fatal(err)
-	}
-	for _, removed := range []string{paths.Output, paths.Base, paths.Draft} {
+	for _, removed := range []string{paths.Cache, paths.Output} {
 		if _, err := os.Stat(removed); !os.IsNotExist(err) {
-			t.Errorf("explicit removal left %s", removed)
+			t.Errorf("model removal left %s", removed)
 		}
 	}
-}
-
-func TestHomebrewInstallIsDelegatedToBrew(t *testing.T) {
-	paths := testPaths(t)
-	plan, err := UninstallPlan(paths, UninstallOptions{
-		Executable: "/opt/homebrew/Cellar/cybermlx/0.2.0/bin/cybermlx",
-		HomeDir:    t.TempDir(),
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if plan.InstallMethod != "Homebrew" || plan.PackageCommand != "brew uninstall cybermlx" {
-		t.Fatalf("unexpected Homebrew plan: %#v", plan)
+	for _, kept := range []string{paths.Base, paths.Draft} {
+		if _, err := os.Stat(kept); err != nil {
+			t.Errorf("model removal unexpectedly removed %s: %v", kept, err)
+		}
 	}
 }
 

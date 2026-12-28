@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "name": "inkling-2-mini-cyber",
+  "aliases": ["inkling", "inkling-cyber"],
+  "description": "Inkling-2-Mini-Cyber optimized mixed 4/8-bit overlay",
+  "license": "Apache-2.0",
+  "precision_bits": 4,
+  "conversion": {
+    "strategy": "overlay",
+    "overlay_file": "model-cyber-overlay.safetensors",
+    "mask_from": "language_model",
+    "mask_to": "cybermlx_old__",
+    "metadata_files": [
+      "config.json",
+      "hf_quant_config.json",
+      "CYBER_SPLICE_MANIFEST.json"
+    ],
+    "upstream_total_size": 17336652826,
+    "target_bits": 8,
+    "group_size": 64,
+    "adapter_repo": "sergiogmn/Inkling-2-Mini-Cyber-LoRA",
+    "adapter_revision": "b16b94397a8a44ba65c8695568fcac12e81ca1df",
+    "splice_scale": 1.55,
+    "effective_scale": 3.1
+  },
+  "source": {
+    "repo": "0xroyce/Inkling-2-Mini-Cyber-MLX-4bit",
+    "revision": "41732f51e315c1572002a3d3d2b7954a353bbb67",
+    "manifest": "inkling-source-manifest.json",
+    "expected_patches": "inkling-expected-patches.json",
+    "shards": 4,
+    "shard_template": "model-%05d-of-00004.safetensors",
+    "header_probe_bytes": 1048576,
+    "prefix": ""
+  },
+  "base": {
+    "repo": "lmstudio-community/Inkling-2-Mini-MLX-4bit",
+    "revision": "af9152e595415dd13dce300f88fcadbc845fb659",
+    "manifest": "inkling-base-manifest.json",
+    "path": "MLX/Inkling-2-Mini-MLX-4bit",
+    "prefix": ""
+  },
+  "draft": {
+    "repo": "incoai/Inkling-2-Mini-DFlash2",
+    "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+    "manifest": "inkling-draft-manifest.json",
+    "path": "MLX/Inkling-2-Mini-DFlash2",
+    "format": "mxfp8"
+  },
+  "output": {
+    "path": "MLX/Inkling-2-Mini-Cyber-MLX-4bit",
+    "manifest": "CYBERMLX_CONVERSION.json"
+  },
+  "cache": {
+    "path": ".cybermlx/inkling-2-mini-cyber",
+    "block_bytes": 16777216
+  },
+  "selection": {
+    "layer_start": 4,
+    "layer_end": 24,
+    "markers": [
+      ".self_attn.o_proj."
+    ],
+    "expected_roots": 20,
+    "expected_entries": 60,
+    "estimated_delta_bytes": 150405120
+  },
+  "runtime": {
+    "model_name": "Inkling-2-Mini-Cyber",
+    "default_port": 18082,
+    "presets": {
+      "balanced": {
+        "max_model_len": 65536,
+        "kv_cache": "fp16",
+        "expert_cache_mib": 16384,
+        "use_draft": true,
+        "act_quant": "auto",
+        "thinking": "medium",
+        "prefix_cache_entries": 1
+      },
+      "fast": {
+        "max_model_len": 32768,
+        "kv_cache": "fp16",
+        "expert_cache_mib": 16384,
+        "use_draft": true,
+        "act_quant": "auto",
+        "thinking": "off",
+        "prefix_cache_entries": 1
+      },
+      "quality": {
+        "max_model_len": 65536,
+        "kv_cache": "fp16",
+        "expert_cache_mib": 16384,
+        "use_draft": false,
+        "act_quant": "off",
+        "thinking": "medium",
+        "prefix_cache_entries": 1
+      }
+    }
+  }
+}
