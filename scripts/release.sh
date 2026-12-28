@@ -15,7 +15,7 @@ case "$tag" in
     ;;
 esac
 
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 version=${tag#v}
 commit=$(git -C "$root" rev-parse HEAD)
 date_value=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -34,10 +34,14 @@ CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go -C "$root" build \
   -ldflags "-s -w -X github.com/ruimya/cybermlx/internal/version.Version=$version -X github.com/ruimya/cybermlx/internal/version.Commit=$commit -X github.com/ruimya/cybermlx/internal/version.Date=$date_value" \
   -o "$package/cybermlx" ./cmd/cybermlx
 
+"$root/scripts/build-inferrax.sh" "$package/inferrax" "$package/INFERAX_LICENSE"
+
 codesign --force --sign - "$package/cybermlx"
+codesign --force --sign - "$package/inferrax"
 codesign --verify --strict "$package/cybermlx"
-cp "$root/LICENSE" "$root/README.md" "$package/"
-tar -czf "$dist/$archive" -C "$package" cybermlx LICENSE README.md
+codesign --verify --strict "$package/inferrax"
+cp "$root/LICENSE" "$root/NOTICE" "$root/README.md" "$root/THIRD_PARTY.md" "$package/"
+tar -czf "$dist/$archive" -C "$package" cybermlx inferrax LICENSE INFERAX_LICENSE NOTICE README.md THIRD_PARTY.md
 rm -rf "$package"
 
 checksum=$(shasum -a 256 "$dist/$archive" | awk '{ print $1 }')

@@ -9,7 +9,7 @@ fi
 version=${1#v}
 checksum=$2
 output=$3
-root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 
 sed \
   -e "s/@VERSION@/$version/g" \

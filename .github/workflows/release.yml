@@ -19,6 +19,8 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: Prepare pinned Inferrax build target
+        run: rustup target add aarch64-apple-darwin
       - name: Build and verify release assets
         run: ./scripts/release.sh "$GITHUB_REF_NAME"
       - name: Publish GitHub release

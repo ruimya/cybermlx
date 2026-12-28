@@ -2,7 +2,7 @@ class Cybermlx < Formula
   desc "Reproducible cybersecurity MLX models for Apple Silicon"
   homepage "https://github.com/ruimya/cybermlx"
   version "@VERSION@"
-  license "Apache-2.0"
+  license all_of: ["Apache-2.0", "MIT"]
 
   depends_on macos: :sonoma
 
@@ -16,24 +16,25 @@ class Cybermlx < Formula
   end
 
   def install
-    bin.install "cybermlx"
+    bin.install "cybermlx", "inferrax"
+    (share/"licenses/cybermlx").install "LICENSE", "NOTICE", "THIRD_PARTY.md"
+    (share/"licenses/inferrax").install "INFERAX_LICENSE" => "LICENSE"
   end
 
   def caveats
     <<~EOS
-      CyberMLX stores models separately under ~/Models. Homebrew upgrades and
-      uninstalls never delete those files.
+      CyberMLX includes everything needed to run supported models. Models remain
+      separate under ~/Models; Homebrew never deletes those files.
 
-      Start with:
-        cybermlx doctor
+      Get started with one guided command:
         cybermlx setup
 
-      Before uninstalling, preview optional data cleanup with:
-        cybermlx uninstall --remove-model
+      It shows the model, paths, and download size before asking for confirmation.
     EOS
   end
 
   test do
     assert_match "cybermlx #{version}", shell_output("#{bin}/cybermlx version")
+    assert_match "inferrax 0.1.1", shell_output("#{bin}/inferrax --version")
   end
 end

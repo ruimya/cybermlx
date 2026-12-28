@@ -1,9 +1,9 @@
 CyberMLX
 Copyright 2026 CyberMLX contributors
 
-This product includes recipes and interoperability information for separately distributed
-third-party software and model checkpoints. No third-party model weights or Inferrax
-binaries are included. See THIRD_PARTY.md for provenance and licensing notes.
+Release archives include a separately licensed Inferrax executable built from the pinned
+MIT-licensed source revision documented in THIRD_PARTY.md. No third-party model weights
+are included. The Inferrax license is distributed as INFERAX_LICENSE.
 
 Qwen, MLX, Inferrax, Hugging Face, and other names are the property of their respective
 owners. Their use here is descriptive and does not imply affiliation or endorsement.
