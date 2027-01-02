@@ -105,27 +105,49 @@ final class LocalHTTP: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
     private var output = Data()
     private var onExit: (() -> Void)?
 
+    private var refreshTask: Task<Void, Never>?
+
     init(helper: URL) {
         self.helper = helper
-        refresh()
     }
 
-    func refresh() {
-        guard !busy else { return }
+    private nonisolated static func readModels(_ helper: URL) throws -> [Model] {
         let task = Process()
         task.executableURL = helper
         task.arguments = ["list"]
         let pipe = Pipe()
         task.standardOutput = pipe
-        do {
-            try task.run()
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            task.waitUntilExit()
-            models = try JSONDecoder().decode([Model].self, from: data)
+        try task.run()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        task.waitUntilExit()
+        guard task.terminationStatus == 0 else { throw CocoaError(.fileReadUnknown) }
+        return try JSONDecoder().decode([Model].self, from: data)
+    }
+
+    // Keep showing the last catalog while the helper checks files on disk.
+    func refresh() async {
+        guard !busy else { return }
+        if let refreshTask { return await refreshTask.value }
+        let update = Task {
+            defer { refreshTask = nil }
+            await reloadCatalog()
+        }
+        refreshTask = update
+        await update.value
+    }
+
+    private func reloadCatalog() async {
+        let result = await Task.detached(priority: .userInitiated) { [helper] in
+            Result { try Service.readModels(helper) }
+        }.value
+        guard !Task.isCancelled else { return }
+        switch result {
+        case .success(let items):
+            models = items
             if model == nil { selected = models.first(where: { $0.installed })?.id ?? "qwen" }
             issue = ""
             phase = .idle
-        } catch {
+        case .failure:
             models = []
             issue = localized("Could not read the model list. Check the app bundle.")
             phase = .failed
@@ -134,6 +156,7 @@ final class LocalHTTP: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
 
     func start() {
         guard !busy, let picked = model else { return }
+        refreshTask?.cancel()
         guard LocalHTTP.available(picked.port) else {
             issue = String(format: localized("Port %d is unavailable."), picked.port)
             phase = .failed
@@ -259,6 +282,7 @@ extension Service {
         guard !busy, item.foreign != true,
               models.contains(where: { $0.id == item.id }),
               ["install", "remove", "purge"].contains(action) else { return }
+        refreshTask?.cancel()
         let task = Process()
         task.executableURL = helper
         task.arguments = [action, item.id]
@@ -294,7 +318,7 @@ extension Service {
                 }
             }
             task.waitUntilExit()
-            DispatchQueue.main.async { self.complete(task, item: item, action: action) }
+            Task { @MainActor in await self.complete(task, item: item, action: action) }
         }
     }
 
@@ -323,15 +347,16 @@ extension Service {
         }
     }
 
-    private func complete(_ task: Process, item: Model, action: String) {
+    private func complete(_ task: Process, item: Model, action: String) async {
         guard task === worker else { return }
         let reason = issue
         let cancelled = cancelling
+        await refreshTask?.value
+        await reloadCatalog()
         worker = nil
         job = nil
         cancelling = false
         operation = ""
-        refresh()
         let installed = models.contains { $0.id == item.id && $0.installed }
         if !cancelled && (task.terminationStatus != 0 || (action == "install" && !installed)) {
             issue = reason.isEmpty ? (action == "install" ? localized("Installation failed. Check network access, disk space and model files.") : localized("Cleanup failed. Check permissions and files in use.")) : reason

@@ -18,7 +18,8 @@ cp -R macOS/Resources/*.lproj "$contents/Resources/"
 scripts/build-inferrax.sh "$contents/Helpers/inferrax" "$contents/Resources/Inferrax-LICENSE"
 go build -trimpath -o "$contents/Helpers/ModelHost" ./cmd/menubar
 swiftc -swift-version 5 -O -target arm64-apple-macosx15.0 macOS/Sources/*.swift -o "$contents/MacOS/CyberMLX"
-swift macOS/Icon.swift "$tmp/Icon.iconset" "$contents/Resources/CyberMLX.icns"
+swiftc macOS/Sources/ModelMark.swift macOS/Icon/main.swift -o "$tmp/icon"
+"$tmp/icon" "$tmp/Icon.iconset" "$contents/Resources/CyberMLX.icns"
 for file in "$contents"/Helpers/* "$app"; do
     codesign --force --sign - --timestamp=none "$file"
 done

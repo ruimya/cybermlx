@@ -4,6 +4,7 @@ import Foundation
     @MainActor static func main() async {
         let file = URL(fileURLWithPath: CommandLine.arguments[1])
         let service = Service(helper: file)
+        await service.refresh()
         guard let model = service.model else { fatalError(service.issue) }
         print(model.name)
         service.start()
@@ -17,6 +18,7 @@ import Foundation
             let incorrect = await LocalHTTP.ready(wrong)
             precondition(!incorrect)
             let other = Service(helper: file)
+            await other.refresh()
             other.start()
             precondition(!other.busy && other.phase == .failed, "expected occupied port")
         } else {

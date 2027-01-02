@@ -2,6 +2,7 @@ import Foundation
 @main struct TestLibrary {
     @MainActor static func main() async {
         let s = Service(helper: URL(fileURLWithPath: CommandLine.arguments[1]))
+        await s.refresh()
         precondition(s.models.count == 2 && s.model?.id == "qwen")
         let item = s.models[1]
         s.select(item)

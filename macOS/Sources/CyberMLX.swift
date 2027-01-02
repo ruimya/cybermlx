@@ -50,7 +50,10 @@ final class TrayWindow: NSPanel {
     private var sideOffset: CGFloat = 0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        if CommandLine.arguments.contains("--start-api") { service.start() }
+        Task {
+            await service.refresh()
+            if CommandLine.arguments.contains("--start-api") { service.start() }
+        }
         let button = status.button!
         button.target = self
         button.action = #selector(toggle)
@@ -73,18 +76,10 @@ final class TrayWindow: NSPanel {
 
     static func symbol(_ running: Bool) -> NSImage {
         let icon = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
-            NSColor.black.setFill()
-            for points in [[(17,2),(7,2),(0,9),(7,16),(17,16),(14,13),(8,13),(4,9),(8,5),(14,5)],
-                           [(17,7),(10,7),(8,9),(10,11),(17,11),(15,9)]] {
-                let path = NSBezierPath()
-                for (i,p) in points.enumerated() {
-                    let point = NSPoint(x: p.0, y: p.1)
-                    if i == 0 { path.move(to: point) } else { path.line(to: point) }
-                }
-                path.close()
-                path.fill()
-            }
-            if running { NSBezierPath(ovalIn: NSRect(x: 14, y: 6, width: 4, height: 6)).fill() }
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            context.setFillColor(CGColor(gray: 0, alpha: 1))
+            for layer in ModelMark.layers(running: running) { context.addPath(layer) }
+            context.fillPath(using: .evenOdd)
             return true
         }
         icon.isTemplate = true
@@ -93,7 +88,7 @@ final class TrayWindow: NSPanel {
 
     @objc func toggle() {
         if panel.isVisible { hide(); return }
-        if !service.busy && service.issue.isEmpty { service.refresh() }
+        if !service.busy && service.issue.isEmpty { Task { await service.refresh() } }
         panel.host(Panel(service: service, tray: tray)) { [weak self] in self?.position() }
         position()
         panel.makeKeyAndOrderFront(nil)

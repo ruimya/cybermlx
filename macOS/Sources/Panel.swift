@@ -207,7 +207,7 @@ struct Options: View {
                 ActionRow(symbol: "folder", title: localized("Show models in Finder")) {
                     NSWorkspace.shared.open(FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Models/MLX"))
                 }
-                ActionRow(symbol: "arrow.clockwise", title: localized("Refresh")) { service.refresh(); tray.flyout = nil }
+                ActionRow(symbol: "arrow.clockwise", title: localized("Refresh")) { Task { await service.refresh() }; tray.flyout = nil }
                     .disabled(service.busy).opacity(service.busy ? 0.5 : 1)
             case .download(let id), .remove(let id):
                 if let model = service.models.first(where: { $0.id == id }) {

@@ -10,19 +10,6 @@ for size in [16,32,128,256,512] {
         c.scaleBy(x:CGFloat(side)/1024,y:CGFloat(side)/1024)
         let tile = CGPath(roundedRect: CGRect(x: 96, y: 96, width: 832, height: 832),
                           cornerWidth: 194, cornerHeight: 194, transform: nil)
-        func gradient(_ components: [CGFloat], _ a: CGPoint, _ b: CGPoint) {
-            let grad = CGGradient(colorSpace: space, colorComponents: components, locations: nil, count: components.count/4)!
-            c.drawLinearGradient(grad, start: a, end: b, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-        }
-        func ribbon(_ coords: [(Int, Int)], _ colors: [CGFloat]) {
-            let points = coords.map { CGPoint(x: $0.0, y: $0.1) }
-            c.saveGState()
-            c.addLines(between: points)
-            c.closePath()
-            c.clip()
-            gradient(colors, points[0], points[1])
-            c.restoreGState()
-        }
         c.saveGState()
         c.setShadow(offset: CGSize(width: 0, height: -12), blur: 20, color: CGColor(gray: 0, alpha: 0.34))
         c.addPath(tile)
@@ -30,29 +17,43 @@ for size in [16,32,128,256,512] {
         c.restoreGState()
         c.addPath(tile)
         c.clip()
-        gradient([0.16,0.21,0.33,1, 0.055,0.075,0.145,1, 0.022,0.024,0.065,1],
-                 CGPoint(x:330,y:938), CGPoint(x:610,y:104))
-        let halo = CGGradient(colorSpace: space, colorComponents: [0.05,0.48,1,0.36,0.03,0.15,1,0],
-                              locations: nil, count: 2)!
-        let mid = CGPoint(x:490,y:500)
-        c.drawRadialGradient(halo, startCenter: mid, startRadius: 0, endCenter: mid, endRadius: 418, options: [])
+        let surface = CGGradient(colorSpace: space, colorComponents: [
+            0.18, 0.205, 0.25, 1, 0.026, 0.035, 0.055, 1
+        ], locations: nil, count: 2)!
+        c.drawLinearGradient(surface, start: CGPoint(x: 290, y: 960),
+                             end: CGPoint(x: 622, y: 88), options: [])
         c.addPath(tile)
-        c.setLineWidth(10)
-        c.setStrokeColor(red:0.62,green:0.83,blue:1,alpha:0.20)
+        c.setLineWidth(6)
+        c.setStrokeColor(gray: 1, alpha: 0.12)
         c.strokePath()
-        // Facets meet at the creases of one folded C.
-        ribbon([(190,512),(466,246),(796,246),(678,364),(514,364),(360,512)],
-               [0.18,0.09,0.64,1, 0.35,0.35,1,1])
-        ribbon([(466,246),(796,246),(678,364),(514,364)],
-               [0.35,0.35,1,1, 0.17,0.82,1,1])
-        ribbon([(190,512),(466,778),(796,778),(678,660),(514,660),(360,512)],
-               [0.04,0.46,1,1, 0.08,0.93,0.98,1])
-        ribbon([(466,778),(796,778),(678,660),(514,660)],
-               [0.08,0.93,0.98,1, 0.69,1,0.98,1])
-        ribbon([(458,512),(822,574),(764,512),(822,450),(520,450)],
-               [0.08,0.63,1,1, 0.62,1,1,1])
-        ribbon([(458,512),(822,574),(520,574)],
-               [0.27,0.89,1,1, 0.91,1,1,1])
+        let unit: CGFloat = side <= 32 ? 37 : 34
+        c.translateBy(x: 512 - unit * 9, y: 512 + unit * 9)
+        c.scaleBy(x: unit, y: -unit)
+        let silver: [[CGFloat]] = [
+            [1, 1, 1, 1, 0.82, 0.87, 0.95, 1],
+            [0.92, 0.96, 1, 1, 0.64, 0.72, 0.85, 1],
+            [0.81, 0.87, 0.95, 1, 0.48, 0.57, 0.71, 1]
+        ]
+        let pixels = CGFloat(side) / 1024
+        for (index, layer) in ModelMark.layers().enumerated().reversed() {
+            c.saveGState()
+            if side >= 64 {
+                c.setShadow(offset: CGSize(width: 0, height: -18 * pixels),
+                            blur: 28 * pixels, color: CGColor(gray: 0, alpha: 0.58))
+                c.setFillColor(gray: 0, alpha: 1)
+                c.addPath(layer)
+                c.fillPath(using: .evenOdd)
+                c.setShadow(offset: .zero, blur: 0, color: nil)
+            }
+            c.addPath(layer)
+            c.clip(using: .evenOdd)
+            let gradient = CGGradient(colorSpace: space, colorComponents: silver[index],
+                                      locations: nil, count: 2)!
+            let bounds = layer.boundingBox
+            c.drawLinearGradient(gradient, start: bounds.origin,
+                end: CGPoint(x: bounds.maxX, y: bounds.maxY), options: [])
+            c.restoreGState()
+        }
         let name = "icon_\(size)x\(size)" + (scale == 1 ? "" : "@2x") + ".png"
         let url = URL(fileURLWithPath:CommandLine.arguments[1]).appendingPathComponent(name)
         let out = CGImageDestinationCreateWithURL(url as CFURL,"public.png" as CFString,1,nil)!
