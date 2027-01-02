@@ -30,3 +30,12 @@ jobs:
         run: |
           ./scripts/release.sh v0.0.0-integration
           ./scripts/verify-release.sh
+      - name: Check menu bar app and local server fixtures
+        run: |
+          macOS/test.sh
+          mkdir -p "$RUNNER_TEMP/cybermlx-engine"
+          tar -xzf dist/cybermlx-darwin-arm64.tar.gz -C "$RUNNER_TEMP/cybermlx-engine" inferrax INFERAX_LICENSE
+          INFERAX_BINARY="$RUNNER_TEMP/cybermlx-engine/inferrax" \
+          INFERAX_LICENSE_FILE="$RUNNER_TEMP/cybermlx-engine/INFERAX_LICENSE" \
+            macOS/build.sh
+          codesign --verify --deep --strict dist/CyberMLX.app
