@@ -56,6 +56,7 @@
   "runtime": {
     "model_name": "Qwen4-35B-A3B-Cyber",
     "default_port": 18080,
+    "token_budget": 1024,
     "presets": {
       "balanced": {
         "max_model_len": 65536,
@@ -64,7 +65,7 @@
         "use_draft": true,
         "act_quant": "auto",
         "thinking": "off",
-        "prefix_cache_entries": 0
+        "prefix_cache_entries": 1
       },
       "fast": {
         "max_model_len": 32768,
@@ -73,7 +74,7 @@
         "use_draft": true,
         "act_quant": "auto",
         "thinking": "off",
-        "prefix_cache_entries": 0
+        "prefix_cache_entries": 1
       },
       "quality": {
         "max_model_len": 65536,

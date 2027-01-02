@@ -133,6 +133,9 @@ func commandFor(r *recipe.Recipe, paths recipe.Paths, options Options, binary st
 			"--prefix-cache-entries", fmt.Sprint(preset.PrefixCacheEntries),
 			"--plain",
 		)
+		if r.Runtime.TokenBudget > 0 {
+			command = append(command, "--token-budget", fmt.Sprint(r.Runtime.TokenBudget))
+		}
 	} else {
 		command = append(command, "--system", SystemPrompt)
 	}

@@ -153,6 +153,7 @@ type Preset struct {
 }
 
 type Runtime struct {
+	TokenBudget int               `json:"token_budget,omitempty"`
 	ModelName   string            `json:"model_name"`
 	DefaultPort int               `json:"default_port"`
 	Presets     map[string]Preset `json:"presets"`
