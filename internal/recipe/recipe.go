@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-//go:embed data/*.json
+//go:embed data/*/*.json
 var dataFS embed.FS
 
 type LFS struct {
@@ -182,7 +182,7 @@ type Recipe struct {
 
 const DefaultName = "inkling-2-mini-cyber"
 
-var builtinFiles = []string{"recipe.json", "inkling-recipe.json"}
+var builtinFiles = []string{"qwen/recipe.json", "inkling/recipe.json"}
 
 type Paths struct {
 	ModelsRoot string

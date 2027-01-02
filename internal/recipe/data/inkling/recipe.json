@@ -26,8 +26,8 @@
   "source": {
     "repo": "0xroyce/Inkling-2-Mini-Cyber-MLX-4bit",
     "revision": "41732f51e315c1572002a3d3d2b7954a353bbb67",
-    "manifest": "inkling-source-manifest.json",
-    "expected_patches": "inkling-expected-patches.json",
+    "manifest": "inkling/source-manifest.json",
+    "expected_patches": "inkling/expected-patches.json",
     "shards": 4,
     "shard_template": "model-%05d-of-00004.safetensors",
     "header_probe_bytes": 1048576,
@@ -36,14 +36,14 @@
   "base": {
     "repo": "lmstudio-community/Inkling-2-Mini-MLX-4bit",
     "revision": "af9152e595415dd13dce300f88fcadbc845fb659",
-    "manifest": "inkling-base-manifest.json",
+    "manifest": "inkling/base-manifest.json",
     "path": "MLX/Inkling-2-Mini-MLX-4bit",
     "prefix": ""
   },
   "draft": {
     "repo": "incoai/Inkling-2-Mini-DFlash2",
     "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
-    "manifest": "inkling-draft-manifest.json",
+    "manifest": "inkling/draft-manifest.json",
     "path": "MLX/Inkling-2-Mini-DFlash2",
     "format": "mxfp8"
   },

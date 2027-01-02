@@ -11,8 +11,8 @@
   "source": {
     "repo": "sergiogmn/Qwen4-35B-A3B-Cyber-MLX-4bit",
     "revision": "05e94f8e6190eb1eedd5fb60ae1964e1be3b0ef5",
-    "manifest": "source-manifest.json",
-    "expected_patches": "expected-patches.json",
+    "manifest": "qwen/source-manifest.json",
+    "expected_patches": "qwen/expected-patches.json",
     "shards": 7,
     "shard_template": "model-%05d-of-00007.safetensors",
     "header_probe_bytes": 1048576,
@@ -21,14 +21,14 @@
   "base": {
     "repo": "lmstudio-community/Qwen4-35B-A3B-MLX-4bit",
     "revision": "6a3a6ed7b4200b658fb10b690d869272e93cb598",
-    "manifest": "base-manifest.json",
+    "manifest": "qwen/base-manifest.json",
     "path": "MLX/Qwen4-35B-A3B-MLX-4bit",
     "prefix": "language_model."
   },
   "draft": {
     "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
     "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8",
-    "manifest": "draft-manifest.json",
+    "manifest": "qwen/draft-manifest.json",
     "path": "MLX/Qwen4-35B-A3B-Dflash2",
     "format": "mxfp4"
   },
