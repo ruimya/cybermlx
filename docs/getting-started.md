@@ -112,3 +112,16 @@ cybermlx remove inkling
 ```
 
 `clean` and `remove` are previews until `--yes` is supplied. `remove` keeps CyberMLX, the compatible base, and the DFlash2 draft by default.
+
+## Standalone installation
+
+For a CLI installation without Homebrew, download and inspect the installer before running it.
+
+```bash
+curl -fsSLo /tmp/cybermlx-install.sh \
+  https://raw.githubusercontent.com/ruimya/cybermlx/main/install.sh
+less /tmp/cybermlx-install.sh
+sh /tmp/cybermlx-install.sh
+```
+
+The installer verifies the package checksum and installs the CLI and engine under `~/.local/bin`. For the optional app, see [macOS](../macOS/README.md).

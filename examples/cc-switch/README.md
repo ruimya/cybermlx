@@ -42,6 +42,8 @@ Create a custom provider under Z Code with:
 - Output limit: `8192`
 - Enabled: on
 
+Use the exact API model ID above. Repository and quantization suffixes belong to the model files. For a latency check, select Chat Completions, disable extra reasoning for this provider and start with only the tools you need. A long first prompt can take minutes to process on an M4. See [first-token latency](../../docs/apple-silicon-tuning.md#first-token-latency).
+
 ## Scope
 
 These providers are intended only for CC Switch's DeepSeek Harness and Z Code sections. Do not add them to Codex. CyberMLX itself never edits the CC Switch database, client sessions, installation identifiers, or shell configuration.

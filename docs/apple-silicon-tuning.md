@@ -13,7 +13,16 @@ The defaults reflect measured M5 Pro behavior. Use `balanced` first; it already 
 | Qwen `fast` | 32K | INT8 | MXFP4 | auto | off | 20 GiB |
 | Qwen `quality` | 64K | FP16 | off | off | off | 20 GiB |
 
-Inkling also uses one prefix-cache entry. Both API presets keep concurrency at one.
+The API processes one request at a time. Qwen balanced and fast keep one prefix-cache entry and limit the scheduler to 1,024 tokens per batch. This batch size is independent of the context window. Quality disables speculation and prefix caching.
+
+## First-token latency
+
+An editor may send a large system prompt, tool definitions and conversation history before the user's question. Processing that input can take minutes on a base M4 even if the model generates quickly afterwards. Measure the first response separately from decode throughput.
+
+1. Send a short streaming request using the [README example](../README.md#connect-your-editor).
+2. Inspect `curl -s http://127.0.0.1:18080/health`. Check `active_requests`, `prefix_cache.hits`, `prefix_cache.cached_tokens_read` and `speculative.accepted`. A successful models endpoint only confirms the server is up.
+3. Repeat the request with a shared prefix. Cache hits depend on the exact tokens. A restart clears GPU state, and another conversation can evict the one entry.
+4. If only editor requests stall, reduce attached tools and history. Disable extra reasoning in the client as it can override the server default. Keep the client context at or below the selected preset's limit.
 
 ## Which precision matters
 
