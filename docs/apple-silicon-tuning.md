@@ -1,6 +1,6 @@
 # Apple Silicon tuning
 
-The defaults reflect measured M5 Pro behavior. Use `balanced` first; it already enables the optimizations that improved this machine without changing the underlying Cyber weights.
+Start with `balanced`. The measurements below cover different workloads on an M4 and an M5 Pro.
 
 ## Presets
 
@@ -13,7 +13,7 @@ The defaults reflect measured M5 Pro behavior. Use `balanced` first; it already 
 | Qwen `fast` | 32K | INT8 | MXFP4 | auto | off | 20 GiB |
 | Qwen `quality` | 64K | FP16 | off | off | off | 20 GiB |
 
-The API processes one request at a time. Qwen balanced and fast keep one prefix-cache entry and limit the scheduler to 1,024 tokens per batch. This batch size is independent of the context window. Quality disables speculation and prefix caching.
+The API processes one request at a time. Qwen balanced and fast keep one prefix-cache entry and limit the scheduler to 256 tokens per batch. This batch size is independent of the context window. Quality disables speculation and prefix caching.
 
 ## First-token latency
 
@@ -23,6 +23,20 @@ An editor may send a large system prompt, tool definitions and conversation hist
 2. Inspect `curl -s http://127.0.0.1:18080/health`. Check `active_requests`, `prefix_cache.hits`, `prefix_cache.cached_tokens_read` and `speculative.accepted`. A successful models endpoint only confirms the server is up.
 3. Repeat the request with a shared prefix. Cache hits depend on the exact tokens. A restart clears GPU state, and another conversation can evict the one entry.
 4. If only editor requests stall, reduce attached tools and history. Disable extra reasoning in the client as it can override the server default. Keep the client context at or below the selected preset's limit.
+
+### Qwen on M4 with 32 GiB
+
+On macOS 15.6, each run started a fresh balanced server, then streamed 49, 561 and 4,145 prompt tokens in sequence. The latter two prompts shared a repeated text prefix. The table shows time to first content on one run per batch size. Cache boundaries vary with the batch size.
+
+| Tokens per batch | 561 tokens | 4,145 tokens | Reused tokens on the longer request |
+|---|---:|---:|---:|
+| 1,024 | 2.82 s | 79.18 s | 13 |
+| 256 | 3.16 s | 27.37 s | 525 |
+| 128 | 4.23 s | 25.80 s | 525 |
+
+The 256-token setting balances shorter requests with long editor prompts. An identical 4,145-token repeat took 0.11 s to first content at 256, with 4,140 tokens already cached. A new session has an empty cache.
+
+In a separate test, the ZCode desktop client ran in an empty workspace with four tools, reasoning disabled and the request `Only reply with OK. No tools.` Both calls returned `OK`. At 256 tokens per batch the first call took 121 s end to end and a repeat took 7 s, reusing 8,162 tokens. Earlier runs at 1,024 took 282 s and 70 s respectively. These are single observations with a reduced tool set. A full editor session can take substantially longer.
 
 ## Which precision matters
 

@@ -22,7 +22,7 @@ func TestBalancedCommandUsesFP16AndDFlash2(t *testing.T) {
 		t.Fatal(err)
 	}
 	joined := Quote(command)
-	for _, expected := range []string{"--prefix-cache-entries 1", "--token-budget 1024", "--kv-cache fp16", "--max-model-len 65536", "--draft /tmp/Models/MLX/Qwen4-35B-A3B-Dflash2"} {
+	for _, expected := range []string{"--prefix-cache-entries 1", "--token-budget 256", "--kv-cache fp16", "--max-model-len 65536", "--draft /tmp/Models/MLX/Qwen4-35B-A3B-Dflash2"} {
 		if !containsText(joined, expected) {
 			t.Errorf("command %q does not contain %q", joined, expected)
 		}
