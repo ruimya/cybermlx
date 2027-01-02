@@ -19,14 +19,9 @@ Start with an Apple Silicon Mac, 32 GiB of unified memory and about 45 GB free f
 
 ### Menu bar · macOS 15+
 
-Build with Swift, Go and Rust using the [macOS instructions](macOS/README.md#install). From the repository root, run
-
-```bash
-macOS/build.sh --install
-open /Applications/CyberMLX.app
-```
-
-Click **C** in the menu bar, pick Qwen and confirm the download. Turn on **Local API**, wait for **In use**, then click **Copy base URL**. Right-click the model for its ID. The app keeps running when you close the panel.
+1. Sign in to GitHub and open a [successful main build](https://github.com/ruimya/cybermlx/actions/workflows/ci.yml?query=branch%3Amain+status%3Asuccess). Under **Artifacts**, download **CyberMLX-arm64** and unzip it.
+2. Open the DMG and drag **CyberMLX** to **Applications**. The engine is included. This test build has an ad hoc signature and no Apple notarization. macOS may block first launch. See [verification and source builds](macOS/README.md#install).
+3. Open CyberMLX and click the stacked layers in the menu bar. Choose **Qwen** and confirm the download. Turn on **Local API**, wait for **In use**, then click **Copy base URL**. Right-click the model for its ID.
 
 ### CLI · Homebrew
 

@@ -19,14 +19,9 @@ CyberMLX 复用 Mac 上已有的 MLX 底座，只下载 Cyber 版本改动过的
 
 ### 菜单栏版 · macOS 15+
 
-按[构建指南](macOS/README.md#安装)准备 Swift、Go 和 Rust，在仓库根目录运行
-
-```bash
-macOS/build.sh --install
-open /Applications/CyberMLX.app
-```
-
-点菜单栏的 **C**，选中 Qwen，确认下载。打开「本地 API」，等模型旁出现「使用中」，点击「复制地址」。右键模型可以复制 ID。收起面板后，服务继续运行。
+1. 登录 GitHub，打开[主分支最近一次成功构建](https://github.com/ruimya/cybermlx/actions/workflows/ci.yml?query=branch%3Amain+status%3Asuccess)，在 **Artifacts** 下载 **CyberMLX-arm64** 并解压。
+2. 打开 DMG，将 **CyberMLX** 拖进「应用程序」。已内置推理引擎，无需安装开发工具。测试版只有本地签名，未经 Apple 公证，首次打开可能受阻。详见[校验与源码安装](macOS/README.md#安装)。
+3. 启动 CyberMLX，点菜单栏的叠层图标，选择 **Qwen** 并确认下载。开启「本地 API」，显示「使用中」后点「复制地址」。右键模型可复制 ID。
 
 ### 命令行版 · Homebrew
 

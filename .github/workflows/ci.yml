@@ -40,3 +40,34 @@ jobs:
           ./scripts/render-homebrew.sh 0.0.0 "$(printf '0%.0s' {1..64})" /tmp/cybermlx.rb
           ruby -c /tmp/cybermlx.rb
           ruby -c Formula/cybermlx.rb
+
+  macos:
+    name: Menu bar app and disk image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test model helper and menu bar service
+        run: |
+          go test -race ./cmd/menubar
+          macOS/test.sh
+      - name: Build and test a clean installation
+        run: |
+          macOS/build.sh
+          macOS/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CyberMLX-arm64
+          path: |
+            dist/CyberMLX-arm64.dmg
+            dist/CyberMLX-arm64.dmg.sha256
+          if-no-files-found: error
+          compression-level: 0
